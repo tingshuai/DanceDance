@@ -13,7 +13,7 @@
 ## 品牌更新（2026-12-07）
 
 - 应用名统一为 **DanceDesktop**：Windows 窗口、程序集、产品元数据和新构建 exe 使用此名称；Mac 窗口、bundle display name、可执行文件和 app bundle 也改用此名称，并更新 bundle ID。
-- 重绘应用图标为简洁的白色 D 字母与两枚节奏色点，不沿用旧图案；由 [图标生成器](../tools/make-icon.py) 同步生成 macOS `AppIcon.icns`、Windows `app.ico` 和预览图。生成器需 Python 3 与 Pillow。
+- 按确认稿替换为简洁的白色桌面屏幕，屏幕内有两枚跳动色块；主图保存在 [dancedesktop-logo.png](../tools/dancedesktop-logo.png)，由 [图标打包器](../tools/make-icon.py) 同步生成 macOS `AppIcon.icns`、Windows `app.ico` 和预览图。需要 Python 3 与 Pillow。
 - 文档及命令示例改用新名称。已发布的 v1.0 下载 URL 和其历史包文件名保留，避免更名后链接失效；后续新构建将输出新名称。
 - 应用数据目录继续使用既有的 `DesktopDance` 文件夹，保留已有设置、动作、配乐和日志。
 

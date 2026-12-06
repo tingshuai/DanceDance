@@ -1,41 +1,22 @@
 #!/usr/bin/env python3
-"""Generate the minimal DanceDesktop monogram for macOS and Windows. Requires Pillow."""
+"""Package the approved DanceDesktop logo into macOS and Windows icon files. Requires Pillow."""
 from __future__ import annotations
 
 import struct
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageOps
 
 
 ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "tools" / "dancedesktop-logo.png"
 SIZE = 1024
 
 
-def make_icon() -> Image.Image:
-    # Fresh direction: a single bold D mark with two rhythm accents.
-    im = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-    shadow = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle((105, 112, 919, 926), radius=185, fill=(0, 0, 0, 120))
-    im.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(26)))
-
-    d = ImageDraw.Draw(im)
-    plate = (100, 100, 924, 924)
-    rounded = (18, 24, 66, 255)
-    d.rounded_rectangle(plate, radius=185, fill=rounded)
-
-    # One continuous-looking D: straight stem and a generous circular bowl.
-    d.rounded_rectangle((270, 205, 472, 819), radius=94, fill=(248, 249, 255, 255))
-    d.ellipse((275, 205, 830, 819), fill=(248, 249, 255, 255))
-    d.ellipse((510, 368, 701, 656), fill=rounded)
-
-    # Two small off-beat dots add motion without introducing another symbol.
-    d.ellipse((751, 225, 823, 297), fill=(77, 224, 199, 255))
-    d.ellipse((757, 727, 817, 787), fill=(255, 104, 139, 255))
-
-    d.rounded_rectangle((102, 102, 922, 922), radius=183, outline=(255, 255, 255, 35), width=4)
-    return im
+def load_logo() -> Image.Image:
+    with Image.open(SOURCE) as source:
+        return ImageOps.fit(source.convert("RGBA"), (SIZE, SIZE), method=Image.Resampling.LANCZOS)
 
 
 def write_icns(image: Image.Image, path: Path) -> None:
@@ -50,11 +31,11 @@ def write_icns(image: Image.Image, path: Path) -> None:
 
 
 def main() -> None:
-    icon = make_icon()
+    icon = load_logo()
     icon.save(ROOT / "tools" / "icon-preview.png", optimize=True)
     icon.save(ROOT / "windows" / "app.ico", format="ICO", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     write_icns(icon, ROOT / "AppIcon.icns")
-    print("Generated tools/icon-preview.png, AppIcon.icns, and windows/app.ico")
+    print("Generated tools/icon-preview.png, AppIcon.icns, and windows/app.ico from tools/dancedesktop-logo.png")
 
 
 if __name__ == "__main__":
