@@ -205,6 +205,7 @@ final class FilePlayer {
 
     func pause() { if isPlaying { node.pause(); isPlaying = false } }
     func resume() { if file != nil, !isPlaying { node.play(); isPlaying = true } }
+    func setMuted(_ muted: Bool) { node.volume = muted ? 0 : 1 }
 
     func stop() {
         generation += 1
@@ -291,7 +292,7 @@ final class SystemAudioCapture {
     private func setUp() -> String? {
         // 1. 全局监听：所有进程的输出混成立体声
         let desc = CATapDescription(stereoGlobalTapButExcludeProcesses: [])
-        desc.name = "DesktopDance"
+        desc.name = "DanceDesktop"
         desc.uuid = UUID()
         desc.isPrivate = true
         desc.muteBehavior = .unmuted
@@ -319,7 +320,7 @@ final class SystemAudioCapture {
 
         // 3. 私有聚合设备 = 输出设备（输入通道 0，不碰麦克风）+ 监听
         let aggDesc: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "DesktopDance-Tap",
+            kAudioAggregateDeviceNameKey: "DanceDesktop-Tap",
             kAudioAggregateDeviceUIDKey: UUID().uuidString,
             kAudioAggregateDeviceMainSubDeviceKey: outUID,
             kAudioAggregateDeviceIsPrivateKey: true,

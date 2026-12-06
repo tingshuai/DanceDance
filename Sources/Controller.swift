@@ -405,7 +405,7 @@ final class DanceController: NSObject {
     }
 
     private func refreshLabels() {
-        stageWC?.layers.setLabelsVisible(showLabels, hiddenIndex: mode == .figure ? choreo.ballIndex : nil)
+        stageWC?.layers.setLabelsVisible(showLabels, hiddenIndex: mode == .figure && motionHasBall ? choreo.ballIndex : nil)
     }
 
     /// 可以当篮球的图标名字（给控制窗口的下拉菜单用）。
@@ -452,6 +452,7 @@ final class DanceController: NSObject {
     }
 
     var motionIDs: [String] { MotionLibrary.ids }
+    var motionHasBall: Bool { choreo.clip?.hasBall ?? true }
     var selectedAudioName: String { MotionLibrary.audioURL(for: selectedMotionID)?.lastPathComponent ?? T("未设置", "Not set") }
 
     func selectMotion(_ id: String) {
@@ -459,6 +460,7 @@ final class DanceController: NSObject {
         selectedMotionID = id
         UserDefaults.standard.set(id, forKey: "selectedMotionID")
         choreo.clip = MotionClip.loadDefault(id: id) ?? MotionClip.loadDefault()
+        refreshLabels()
         if isActive {
             choreo.setMode(mode, beat: clock.beat, current: lastPoses)
             beginTransition(from: lastPoses, dur: 0.7, stagger: 0.25)
@@ -473,7 +475,7 @@ final class DanceController: NSObject {
     }
 
     func importMotion(from source: URL) throws -> String {
-        guard MotionClip(url: source) != nil else { throw NSError(domain: "DesktopDance", code: 1, userInfo: [NSLocalizedDescriptionKey: T("动作 JSON 无效或帧数不足", "Invalid motion JSON or too few frames")]) }
+        guard MotionClip(url: source) != nil else { throw NSError(domain: "DanceDesktop", code: 1, userInfo: [NSLocalizedDescriptionKey: T("动作 JSON 无效或帧数不足", "Invalid motion JSON or too few frames")]) }
         let id = try MotionLibrary.importClip(source)
         selectMotion(id)
         return id

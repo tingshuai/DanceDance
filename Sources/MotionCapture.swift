@@ -45,7 +45,7 @@ enum Joint: Int, CaseIterable {
 }
 
 /// 从视频里逐帧提取人体关节（系统自带的 Vision 人体姿态识别），外加一个按颜色找篮球的简单检测。
-/// 用法：DesktopDance --extract-pose <视频> <输出.json> [--sheet <检查图.png>] [--from 秒] [--to 秒]
+/// 用法：DanceDesktop --extract-pose <视频> <输出.json> [--sheet <检查图.png>] [--from 秒] [--to 秒]
 enum MotionExtractor {
     static func orientation(for t: CGAffineTransform) -> CGImagePropertyOrientation {
         if t.a == 0, t.b == 1, t.c == -1, t.d == 0 { return .right }

@@ -16,7 +16,7 @@
 
 **English**
 
-DesktopDance does not collect, store or upload any of your data.
+DanceDesktop does not collect, store or upload any of your data.
 
 - **No network access.** The app contains no networking code, no ads and no analytics. The Windows version uses one local audio library (NAudio) to hear system audio; it does not use the network either.
 - **Desktop files:** it asks the system only for the names and icons of the files on your desktop (the same ones Finder / File Explorer shows; for images, PDFs and the like that is a small preview), to draw animated copies. The app itself never reads or stores file contents and never moves, renames or deletes anything.

@@ -158,7 +158,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let appMenu = NSMenu()
         appMenu.addItem(withTitle: T("恢复桌面", "Restore Desktop"), action: #selector(restoreNow), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: T("退出桌面图标跳舞", "Quit DesktopDance"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: T("退出 DanceDesktop", "Quit DanceDesktop"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
         NSApp.mainMenu = main
     }

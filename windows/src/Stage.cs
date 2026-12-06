@@ -237,7 +237,7 @@ namespace DesktopDance
         {
             screen = sc;
             Host = host;
-            Title = "DesktopDance Stage";
+            Title = "DanceDesktop Stage";
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
             ShowInTaskbar = false;

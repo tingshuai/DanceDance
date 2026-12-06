@@ -35,6 +35,7 @@ namespace DesktopDance
 
         public double Duration { get; }
         public int FrameCount => count;
+        public bool HasBall { get; }
         public double MaxAbsX { get; private set; } = 0.5;
         public double MaxY { get; private set; } = 1.0;
         public double MaxRootX { get; private set; }            // 整个人左右走位的最大幅度
@@ -47,20 +48,21 @@ namespace DesktopDance
         readonly double[] ballVisible;    // 0...1
         readonly int[] cutFrames;         // 每个镜头的第一帧（不含第 0 帧）
 
-        /// <summary>先找 %LocalAppData%\DesktopDance\basketball-motion.json（想换动作的人放这里），没有就用 exe 里自带的。</summary>
-        public static MotionClip? LoadDefault()
+        /// <summary>Loads an imported motion from the user library, or the built-in basketball clip.</summary>
+        public static MotionClip? LoadDefault(string id = MotionLibrary.BuiltinId)
         {
             try
             {
-                if (File.Exists(AppPaths.MotionOverride))
+                string? path = MotionLibrary.ClipPath(id);
+                if (path != null && File.Exists(path))
                 {
-                    using var fs = File.OpenRead(AppPaths.MotionOverride);
-                    var c = TryParse(fs, "外部文件 " + AppPaths.MotionOverride);
+                    using var fs = File.OpenRead(path);
+                    var c = TryParse(fs, "外部文件 " + path);
                     if (c != null) return c;
                 }
             }
             catch (Exception ex) { Log.Write("读外部动作数据失败：" + ex.Message); }
-            return LoadEmbedded();
+            return id == MotionLibrary.BuiltinId ? LoadEmbedded() : null;
         }
 
         public static MotionClip? LoadEmbedded()
@@ -99,6 +101,7 @@ namespace DesktopDance
             var J = new Vec?[JointCount][];
             for (int k = 0; k < JointCount; k++) J[k] = new Vec?[n];
             var ballRaw = new Vec?[n];
+            bool hasBall = false;
             int fi = 0;
             foreach (var f in framesEl.EnumerateArray())
             {
@@ -118,11 +121,13 @@ namespace DesktopDance
                     b.GetArrayLength() >= 4 && b[3].GetDouble() > 0.3)
                 {
                     ballRaw[fi] = new Vec(b[0].GetDouble() * aspect, b[1].GetDouble());
+                    hasBall = true;
                 }
                 fi++;
             }
 
             count = n;
+            HasBall = hasBall;
             double total = ts[n - 1] - ts[0];
             if (total <= 0) throw new InvalidDataException("时间戳不对");
             dt = total / (n - 1);

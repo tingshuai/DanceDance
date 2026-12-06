@@ -446,16 +446,21 @@ namespace DesktopDance
             const double headR = 0.085;
             double th = sk.Lean;
             Vec head = sk.Head, neck = sk.Neck, hip = sk.Hip, ball = sk.Ball;
+            bool hasProp = clip?.HasBall ?? true;
+            int propCount = hasProp ? 1 : 0;
             double[] weights = { 2 * Math.PI * headR, 0.30, 0.40, 0.40, 0.43, 0.43 };
-            int[] counts = Allocate(n - 1, weights);
+            int[] counts = Allocate(Math.Max(n - propCount, 1), weights);
             double wsum = 0;
             foreach (double w in weights) wsum += w;
-            double spacing = wsum * H / (n - 1);
+            double spacing = wsum * H / Math.Max(n - propCount, 1);
             double k = M.Clamp(spacing / IconSize * 1.25, 0.34, 1.0);
 
             var list = new List<Pose>(n + 4);
-            double ballScale = Math.Min(k * 1.7, 1.25);
-            list.Add(new Pose(Scr(ball), spin, ballScale, ballScale, sk.BallAlpha, 2000));
+            if (hasProp)
+            {
+                double ballScale = Math.Min(k * 1.7, 1.25);
+                list.Add(new Pose(Scr(ball), spin, ballScale, ballScale, sk.BallAlpha, 2000));
+            }
             // 头：一圈
             int hc = counts[0];
             for (int j = 0; j < hc; j++)
@@ -479,6 +484,7 @@ namespace DesktopDance
             AddLine(new[] { sk.HipM, sk.KneeM, sk.FootM }, counts[5], 200, 0);
             while (list.Count < n) list.Add(new Pose(Scr(hip), 0, k, k));
 
+            if (!hasProp) return list.GetRange(0, Math.Min(n, list.Count)).ToArray();
             // list[0] 是球，其余按身体顺序；把球换给 BallIndex 指定的图标
             int bi = Math.Min(Math.Max(BallIndex, 0), n - 1);
             var result = new Pose[n];

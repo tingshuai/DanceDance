@@ -46,6 +46,9 @@ namespace DesktopDance
         // ---- 设置（控制窗口直接改这些）----
         DanceMode mode = DanceMode.Figure;
         bool portrait, showGuide = true, showLabels = true, autoSwitch, useSystemAudio = true;
+        bool muteMotionMusic;
+        bool pairedMusicActive;
+        string selectedMotionId = MotionLibrary.BuiltinId;
         double amp = 1;
         int targetCount = 48;
         string ballName = "";
@@ -76,6 +79,34 @@ namespace DesktopDance
             get => useSystemAudio;
             set { if (useSystemAudio != value) { useSystemAudio = value; if (IsActive) RestartAudio(); } }
         }
+        public string SelectedMotionId
+        {
+            get => selectedMotionId;
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value) || selectedMotionId == value) return;
+                selectedMotionId = value;
+                choreo.Clip = MotionClip.LoadDefault(value) ?? MotionClip.LoadEmbedded();
+                RefreshLabels();
+                if (IsActive)
+                {
+                    choreo.SetMode(mode, clock.Beat, Dancing(lastPoses));
+                    BeginTransition(lastPoses, 0.7, 0.25);
+                    RestartAudio();
+                }
+                Changed?.Invoke();
+            }
+        }
+        public bool MuteMotionMusic
+        {
+            get => muteMotionMusic;
+            set { muteMotionMusic = value; motionPlayer.Muted = value; Changed?.Invoke(); }
+        }
+        public IReadOnlyList<string> MotionIds => MotionLibrary.Ids;
+        public string MotionMusicName => MotionLibrary.AudioPath(selectedMotionId) is string p ? System.IO.Path.GetFileName(p) : L.T("未设置", "Not set");
+        public string? MotionMusicPath => MotionLibrary.AudioPath(selectedMotionId);
+        public bool MotionHasBall => choreo.Clip?.HasBall ?? true;
+        public void RefreshMotionAudio() { if (IsActive) RestartAudio(); Changed?.Invoke(); }
 
         // ---- 状态 ----
         public int Fps { get; private set; }
@@ -107,6 +138,7 @@ namespace DesktopDance
         readonly BeatAnalyzer analyzer = new BeatAnalyzer();
         readonly BeatClock clock = new BeatClock();
         readonly SystemAudioCapture sysAudio;
+        readonly MotionAudioPlayer motionPlayer = new MotionAudioPlayer();
         Task audioChain = Task.CompletedTask;
         int prepareToken;
         bool ticking;
@@ -295,7 +327,7 @@ namespace DesktopDance
             choreo.IconSize = res.IconDip;
             choreo.GridW = res.CellW;
             choreo.GridH = res.CellH;
-            choreo.Clip = MotionClip.LoadDefault();
+            choreo.Clip = MotionClip.LoadDefault(selectedMotionId) ?? MotionClip.LoadEmbedded();
             UpdateBall();
             LayoutStage(false);
             if (!reload)
@@ -323,7 +355,7 @@ namespace DesktopDance
             if (!ticking) { CompositionTarget.Rendering += OnRendering; ticking = true; }
             note = Msg.None;
             SetState(DanceState.Running);
-            if (!reload) StartAudio();
+            StartAudio();
             if (NeedsReload) ScheduleReload();
             Log.Write("打篮球动作：" + (choreo.Clip == null ? "手写动作（没有动作数据）" : "动作数据 " + choreo.Clip.Duration.ToString("0.0") + " 秒"));
             Log.Write((reload ? "重新排队：" : "开始：") + "跳舞 " + dancerCount + " 个，留在原位 " + bystanders + " 个；桌面图标 " + DesktopCount + " 个，补位 " + GuestCount + " 个，模式 " + DanceModes.LogName(mode) + "，" + curtainNote +
@@ -334,10 +366,11 @@ namespace DesktopDance
 
         public void TogglePause()
         {
-            if (State == DanceState.Running) SetState(DanceState.Paused);
+            if (State == DanceState.Running) { motionPlayer.Pause(); SetState(DanceState.Paused); }
             else if (State == DanceState.Paused)
             {
                 lastTick = Clock.Now;
+                motionPlayer.Resume();
                 SetState(DanceState.Running);
                 if (NeedsReload) ScheduleReload();
             }
@@ -481,6 +514,27 @@ namespace DesktopDance
         void StartAudio()
         {
             analyzer.Reset();
+            string? paired = mode == DanceMode.Figure ? MotionLibrary.AudioPath(selectedMotionId) : null;
+            if (paired != null)
+            {
+                try
+                {
+                    StopAudio();
+                    pairedMusicActive = true;
+                    motionPlayer.Start(paired, analyzer, muteMotionMusic);
+                    if (State == DanceState.Paused) motionPlayer.Pause();
+                    audioNote = new Msg("播放动作配乐：" + System.IO.Path.GetFileName(paired), "Playing motion music: " + System.IO.Path.GetFileName(paired));
+                }
+                catch (Exception ex)
+                {
+                    motionPlayer.Stop();
+                    audioNote = AudioBuiltIn;
+                    note = new Msg("配乐打不开：" + ex.Message, "Could not open motion music: " + ex.Message);
+                    Log.Write("动作配乐打不开：" + ex);
+                }
+                Changed?.Invoke();
+                return;
+            }
             if (!useSystemAudio) { audioNote = AudioBuiltIn; return; }
             audioNote = AudioConnecting;
             audioChain = audioChain.ContinueWith(_ =>
@@ -489,6 +543,7 @@ namespace DesktopDance
                 dispatcher.BeginInvoke(new Action(() =>
                 {
                     if (!IsActive || !useSystemAudio) { StopAudio(); return; }
+                    if (pairedMusicActive) { StopSystemAudio(); return; }
                     if (err != null)
                     {
                         audioNote = AudioBuiltIn;
@@ -502,6 +557,13 @@ namespace DesktopDance
         }
 
         void StopAudio()
+        {
+            pairedMusicActive = false;
+            motionPlayer.Stop();
+            StopSystemAudio();
+        }
+
+        void StopSystemAudio()
         {
             audioChain = audioChain.ContinueWith(_ =>
             {
@@ -536,7 +598,7 @@ namespace DesktopDance
 
         void RefreshLabels()
         {
-            stage?.Host.SetLabelsVisible(showLabels, mode == DanceMode.Figure ? choreo.BallIndex : -1);
+            stage?.Host.SetLabelsVisible(showLabels, mode == DanceMode.Figure && MotionHasBall ? choreo.BallIndex : -1);
         }
 
         /// <summary>后台刷新「可以当篮球的图标名字」。</summary>
@@ -614,7 +676,9 @@ namespace DesktopDance
         void ModeChanged()
         {
             if (!IsActive) return;
+            choreo.Clip = MotionClip.LoadDefault(selectedMotionId) ?? MotionClip.LoadEmbedded();
             choreo.SetMode(mode, clock.Beat, Dancing(lastPoses));
+            RestartAudio();
             modeStartBeat = clock.Beat;
             BeginTransition(lastPoses, 0.7, 0.25);
             RefreshLabels();

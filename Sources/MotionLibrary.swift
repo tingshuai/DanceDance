@@ -27,18 +27,25 @@ enum MotionLibrary {
     }
 
     static func importClip(_ source: URL) throws -> String {
-        let id = safeID(source.deletingPathExtension().lastPathComponent)
+        let base = safeID(source.deletingPathExtension().lastPathComponent)
+        var id = base
+        var suffix = 2
+        while FileManager.default.fileExists(atPath: AppPaths.motionsDir.appendingPathComponent("\(id).json").path) {
+            id = "\(base)-\(suffix)"
+            suffix += 1
+        }
         let destination = AppPaths.motionsDir.appendingPathComponent("\(id).json")
         try FileManager.default.copyItem(at: source, to: destination)
         return id
     }
 
     static func importAudio(_ source: URL, for id: String) throws {
+        let destination = AppPaths.motionsDir.appendingPathComponent("\(id).\(source.pathExtension.lowercased())")
+        if source.standardizedFileURL == destination.standardizedFileURL { return }
         for ext in audioExtensions {
             let old = AppPaths.motionsDir.appendingPathComponent("\(id).\(ext)")
             try? FileManager.default.removeItem(at: old)
         }
-        let destination = AppPaths.motionsDir.appendingPathComponent("\(id).\(source.pathExtension.lowercased())")
         try FileManager.default.copyItem(at: source, to: destination)
     }
 

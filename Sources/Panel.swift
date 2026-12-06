@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 
 /// 左下角的小控制窗口。
 final class PanelController: NSObject, NSWindowDelegate {
@@ -8,6 +9,10 @@ final class PanelController: NSObject, NSWindowDelegate {
     private let pauseBtn = NSButton(title: "暂停", target: nil, action: nil)
     private let restoreBtn = NSButton(title: "恢复桌面", target: nil, action: nil)
     private let modePop = NSPopUpButton()
+    private let motionPop = NSPopUpButton()
+    private let addMotionBtn = NSButton(title: "添加动作", target: nil, action: nil)
+    private let audioBtn = NSButton(title: "选择配乐", target: nil, action: nil)
+    private let muteChk = NSButton(checkboxWithTitle: "静音", target: nil, action: nil)
     private let autoChk = NSButton(checkboxWithTitle: "自动切换", target: nil, action: nil)
     private let ballPop = NSPopUpButton()
     private let speedSlider = NSSlider(value: 1, minValue: 0.5, maxValue: 2, target: nil, action: nil)
@@ -25,7 +30,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     init(controller: DanceController) {
         c = controller
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 330, height: 400),
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 455),
                           styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
         super.init()
         window.isReleasedWhenClosed = false
@@ -57,10 +62,13 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     /// 搭出整个面板。换语言时会重新调用一次，所以这里所有文字都按当前语言重新设置。
     private func build() {
-        window.title = T("桌面图标跳舞", "DesktopDance")
+        window.title = "DanceDesktop"
         pauseBtn.title = T("暂停", "Pause")
         restoreBtn.title = T("恢复桌面", "Restore")
         autoChk.title = T("自动切换", "Auto switch")
+        addMotionBtn.title = T("添加动作", "Add motion")
+        audioBtn.title = T("选择配乐", "Choose music")
+        muteChk.title = T("静音", "Mute")
         labelChk.title = T("图标名称", "Names")
         sysChk.title = T("跟着电脑正在播放的音乐跳", "Follow the music playing on this Mac")
         hideChk.title = T("截屏 / 录屏时隐藏本窗口", "Hide this window from screenshots / recordings")
@@ -79,6 +87,10 @@ final class PanelController: NSObject, NSWindowDelegate {
 
         for m in DanceMode.allCases { modePop.addItem(withTitle: m.title) }
         modePop.target = self; modePop.action = #selector(onMode)
+        motionPop.target = self; motionPop.action = #selector(onMotion)
+        addMotionBtn.target = self; addMotionBtn.action = #selector(onAddMotion)
+        audioBtn.target = self; audioBtn.action = #selector(onChooseAudio)
+        muteChk.target = self; muteChk.action = #selector(onMute)
         autoChk.target = self; autoChk.action = #selector(onToggles)
         ballPop.target = self; ballPop.action = #selector(onBall)
         ballPop.toolTip = T("「打篮球」模式里用哪个图标当篮球", "Which icon plays the ball in Basketball mode")
@@ -102,6 +114,8 @@ final class PanelController: NSObject, NSWindowDelegate {
         let stack = NSStackView(views: [
             row([startBtn, pauseBtn, restoreBtn]),
             row([caption(T("模式", "Mode")), modePop, autoChk]),
+            row([caption(T("动作", "Motion")), motionPop, addMotionBtn]),
+            row([caption(T("配乐", "Music")), audioBtn, muteChk]),
             row([caption(T("篮球", "Ball")), ballPop]),
             sysChk,
             row([caption(T("速度", "Speed")), speedSlider]),
@@ -127,7 +141,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             stack.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             stack.topAnchor.constraint(equalTo: content.topAnchor),
             stack.bottomAnchor.constraint(equalTo: content.bottomAnchor),
-            content.widthAnchor.constraint(equalToConstant: 330),
+            content.widthAnchor.constraint(equalToConstant: 360),
         ])
         window.contentView = content
         window.layoutIfNeeded()
@@ -148,6 +162,16 @@ final class PanelController: NSObject, NSWindowDelegate {
         pauseBtn.isEnabled = st == .running
         restoreBtn.isEnabled = st != .idle
         modePop.selectItem(at: c.mode.rawValue)
+        if motionPop.numberOfItems != c.motionIDs.count || motionPop.itemTitles != c.motionIDs {
+            motionPop.removeAllItems()
+            motionPop.addItems(withTitles: c.motionIDs)
+        }
+        motionPop.selectItem(withTitle: c.selectedMotionID)
+        motionPop.isEnabled = c.mode == .figure
+        addMotionBtn.isEnabled = c.mode == .figure
+        ballPop.isEnabled = c.mode == .figure && c.motionHasBall
+        audioBtn.title = c.selectedAudioName == T("未设置", "Not set") ? T("选择配乐", "Choose music") : c.selectedAudioName
+        muteChk.state = c.muteMusic ? .on : .off
         autoChk.state = c.autoSwitch ? .on : .off
         labelChk.state = c.showLabels ? .on : .off
         sysChk.state = c.useSystemAudio ? .on : .off
@@ -211,6 +235,37 @@ final class PanelController: NSObject, NSWindowDelegate {
     @objc private func onPause() { c.togglePause() }
     @objc private func onRestore() { c.stop(animated: true) }
     @objc private func onMode() { if let m = DanceMode(rawValue: modePop.indexOfSelectedItem) { c.mode = m }; refresh() }
+
+    @objc private func onMotion() { c.selectMotion(motionPop.titleOfSelectedItem ?? MotionLibrary.builtinID); refresh() }
+
+    @objc private func onAddMotion() {
+        let p = NSOpenPanel()
+        p.allowedContentTypes = [.json]
+        p.allowsMultipleSelection = false
+        p.message = T("选择动作提取器生成的动作 JSON", "Choose a motion JSON created by the extractor")
+        guard p.runModal() == .OK, let url = p.url else { return }
+        do { _ = try c.importMotion(from: url); refresh() }
+        catch { showImportError(error) }
+    }
+
+    @objc private func onChooseAudio() {
+        let p = NSOpenPanel()
+        p.allowedContentTypes = MotionLibrary.audioExtensions.compactMap { UTType(filenameExtension: $0) }
+        p.allowsMultipleSelection = false
+        p.message = T("为当前动作选择配乐", "Choose music for the selected motion")
+        guard p.runModal() == .OK, let url = p.url else { return }
+        do { try c.importMotionAudio(from: url); refresh() }
+        catch { showImportError(error) }
+    }
+
+    @objc private func onMute() { c.setMuteMusic(muteChk.state == .on); refresh() }
+
+    private func showImportError(_ error: Error) {
+        let alert = NSAlert()
+        alert.messageText = T("导入失败", "Import failed")
+        alert.informativeText = error.localizedDescription
+        alert.runModal()
+    }
 
     @objc private func onToggles() {
         c.autoSwitch = autoChk.state == .on

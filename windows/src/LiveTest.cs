@@ -17,14 +17,14 @@ namespace DesktopDance
     /// <summary>
     /// 实跑测试（GitHub 上自动构建时会跑；自己也可以跑）：和平时一样把程序开起来，然后由脚本代替人去点。
     ///
-    ///   DesktopDance.exe --livetest 输出文件夹
+    ///   DanceDesktop.exe --livetest 输出文件夹
     ///       像人一样逐行操作控制窗口上的每个控件（开始、模式、自动切换、篮球、跟音乐、速度、幅度、数量、语言、
     ///       暂停 / 继续、图标名称、录屏隐藏），每一行都核对两件事：后台（场上实际的情况）真的跟着变了，窗口上显示的也对。
     ///       然后用三种方式各恢复一次（按 Esc、「恢复桌面」、点桌面），每次恢复后核对：舞台窗口没了、
     ///       每个桌面图标的位置和开始前一样。结果写进 livetest.txt，并留下截屏。
-    ///   DesktopDance.exe --livetest-hold 输出文件夹
+    ///   DanceDesktop.exe --livetest-hold 输出文件夹
     ///       开始跳，然后一直跳着不动，等外面把这个进程强制结束（模拟任务管理器里的「结束任务」）。
-    ///   DesktopDance.exe --livetest-after 输出文件夹
+    ///   DanceDesktop.exe --livetest-after 输出文件夹
     ///       上面那个进程被强制结束之后运行：核对舞台窗口没了、图标位置没变。
     ///
     /// 「算失败」的：每一行「控件 → 后台 → 显示」的衔接，以及安全相关的几条（能开始、能恢复、恢复后舞台窗口没了、图标位置没变）。
@@ -35,7 +35,7 @@ namespace DesktopDance
     /// </summary>
     public sealed class LiveTest
     {
-        const string StageTitle = "DesktopDance Stage";
+        const string StageTitle = "DanceDesktop Stage";
 
         readonly Application app;
         readonly DanceController c;

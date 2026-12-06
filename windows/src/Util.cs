@@ -144,6 +144,7 @@ namespace DesktopDance
         public static string LogFile => Path.Combine(Dir, "desktop-dance.log");
         public static string SettingsFile => Path.Combine(Dir, "settings.json");
         public static string MotionOverride => Path.Combine(Dir, "basketball-motion.json");
+        public static string MotionsDir { get { string p = Path.Combine(Dir, "Motions"); try { Directory.CreateDirectory(p); } catch { } return p; } }
     }
 
     public static class Log
@@ -181,6 +182,8 @@ namespace DesktopDance
         public bool FollowSystemAudio = true;
         public bool HidePanelFromCapture = false;
         public string Language = "";              // "zh" / "en"；空 = 还没选过，跟系统语言
+        public string SelectedMotionId = "basketball-motion";
+        public bool MuteMotionMusic;
         public bool NoSave;                       // 实跑测试时设为 true：测试期间不往设置文件里写任何东西
 
         public static Settings Load()
@@ -196,6 +199,8 @@ namespace DesktopDance
                 if (r.TryGetProperty("followSystemAudio", out var f) && (f.ValueKind == JsonValueKind.True || f.ValueKind == JsonValueKind.False)) s.FollowSystemAudio = f.GetBoolean();
                 if (r.TryGetProperty("hidePanelFromCapture", out var h) && (h.ValueKind == JsonValueKind.True || h.ValueKind == JsonValueKind.False)) s.HidePanelFromCapture = h.GetBoolean();
                 if (r.TryGetProperty("language", out var l) && l.ValueKind == JsonValueKind.String && L.Parse(l.GetString()) is Lang lang) s.Language = L.Code(lang);
+                if (r.TryGetProperty("selectedMotionId", out var m) && m.ValueKind == JsonValueKind.String) s.SelectedMotionId = m.GetString() ?? "basketball-motion";
+                if (r.TryGetProperty("muteMotionMusic", out var mm) && (mm.ValueKind == JsonValueKind.True || mm.ValueKind == JsonValueKind.False)) s.MuteMotionMusic = mm.GetBoolean();
             }
             catch (Exception ex) { Log.Write("读设置失败：" + ex.Message); }
             return s;
@@ -214,6 +219,8 @@ namespace DesktopDance
                     w.WriteBoolean("followSystemAudio", FollowSystemAudio);
                     w.WriteBoolean("hidePanelFromCapture", HidePanelFromCapture);
                     if (Language.Length > 0) w.WriteString("language", Language);      // 没选过就不写，继续跟系统语言
+                    w.WriteString("selectedMotionId", SelectedMotionId);
+                    w.WriteBoolean("muteMotionMusic", MuteMotionMusic);
                     w.WriteEndObject();
                 }
                 File.WriteAllBytes(AppPaths.SettingsFile, ms.ToArray());

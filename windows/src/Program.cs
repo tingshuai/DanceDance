@@ -14,7 +14,7 @@ namespace DesktopDance
         [STAThread]
         public static int Main(string[] args)
         {
-            // 自检（GitHub 上自动构建时会跑一遍）：DesktopDance.exe --selftest <输出文件夹>
+            // 自检：DanceDesktop.exe --selftest <输出文件夹>
             if (args.Length >= 1 && args[0] == "--selftest")
                 return SelfTest.Run(args.Length >= 2 ? args[1] : "selftest-out");
 
@@ -36,12 +36,12 @@ namespace DesktopDance
                 if (args[i] == "--lang" && L.Parse(args[i + 1]) is Lang forced) { lang = forced; langFrom = "命令行"; }
             L.Current = lang;
 
-            using var mutex = new Mutex(true, "Local\\DesktopDance-single-instance-7d0c1b0e", out bool first);
+            using var mutex = new Mutex(true, "Local\\DanceDesktop-single-instance-7d0c1b0e", out bool first);
             if (!first)
             {
                 if (live) return 4;          // 测试时不弹窗（没人去点「确定」）
-                MessageBox.Show(L.T("DesktopDance 已经在运行了，看看屏幕左下角或任务栏。", "DesktopDance is already running. Look at the bottom-left corner of the screen, or the taskbar."),
-                                "DesktopDance", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(L.T("DanceDesktop 已经在运行了，看看屏幕左下角或任务栏。", "DanceDesktop is already running. Look at the bottom-left corner of the screen, or the taskbar."),
+                                "DanceDesktop", MessageBoxButton.OK, MessageBoxImage.Information);
                 return 0;
             }
 
@@ -54,6 +54,8 @@ namespace DesktopDance
             var controller = new DanceController(app.Dispatcher);
             controller.BallName = settings.BallName;
             controller.UseSystemAudio = settings.FollowSystemAudio;
+            controller.SelectedMotionId = settings.SelectedMotionId;
+            controller.MuteMotionMusic = settings.MuteMotionMusic;
 
             // 界面线程上任何没接住的错误：先把舞台撤掉，再说别的。
             app.DispatcherUnhandledException += (s, e) =>

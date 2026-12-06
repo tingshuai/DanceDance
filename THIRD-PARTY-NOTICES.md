@@ -1,12 +1,12 @@
 # Third-party notices
 
-DesktopDance itself is licensed under the PolyForm Noncommercial License 1.0.0 (see [LICENSE](LICENSE)).
+DanceDesktop itself is licensed under the PolyForm Noncommercial License 1.0.0 (see [LICENSE](LICENSE)).
 The Windows build bundles the following third-party component, which remains under its own license.
 The Mac build uses only Apple system frameworks.
 
 ## NAudio
 
-<https://github.com/naudio/NAudio> (NAudio.Wasapi and its dependencies), used to hear the system audio output. MIT License.
+<https://github.com/naudio/NAudio> (NAudio and NAudio.Wasapi), used for system audio capture and local motion soundtrack playback. MIT License.
 
 ```
 Copyright 2020 Mark Heath

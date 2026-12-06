@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract a DesktopDance-compatible motion JSON from a local video."""
+"""Extract a DanceDesktop-compatible motion JSON from a local video."""
 
 from __future__ import annotations
 
@@ -95,51 +95,68 @@ def extract(args):
         min_pose_presence_confidence=0.35,
         min_tracking_confidence=0.35,
     )
-    step = 1.0 / min(args.sample_fps, fps)
+    frame_step = max(1, int(round(fps / min(args.sample_fps, fps))))
+    step = frame_step / fps
+    first_frame = max(0, int(math.ceil(start * fps)))
+    actual_start = first_frame / fps
+    cap.set(cv2.CAP_PROP_POS_FRAMES, first_frame)
     frames = []
     preview_frames = []
+    preview_every = max(1, int(max(1, (end - start) / step) / 28))
     with mp.tasks.vision.PoseLandmarker.create_from_options(options) as landmarker:
-        t = start
         index = 0
-        while t < end:
-            cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
+        frame_index = first_frame
+        while frame_index / fps < end:
             ok, bgr = cap.read()
             if not ok:
                 break
-            rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-            image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
-            result = landmarker.detect_for_video(image, int((t - start) * 1000))
-            js = {}
-            if result.pose_landmarks:
-                lm = result.pose_landmarks[0]
-                for name, source in JOINTS.items():
-                    if source is not None:
-                        js[name] = point(lm, source, width, height)
-                # Vision's neck/root points are absent from MediaPipe; derive their midpoints.
-                ls, rs = lm[11], lm[12]
-                lh, rh = lm[23], lm[24]
-                def midpoint(a, b):
-                    return [float((a.x + b.x) / 2), float(1 - (a.y + b.y) / 2),
-                            max(0.0, min(1.0, min(float(a.visibility), float(b.visibility))))]
-                js["neck"] = midpoint(ls, rs)
-                js["root"] = midpoint(lh, rh)
-            ball = ball_in_frame(bgr, width, height)
-            frames.append({"t": round(t - start, 6), "j": js, "ball": ball})
-            if args.sheet and (index % max(1, len(range(0, int((end-start)/step))) // 28) == 0):
-                preview_frames.append((bgr.copy(), js, ball, t - start))
-            index += 1
-            t = start + index * step
+            if (frame_index - first_frame) % frame_step == 0:
+                t = frame_index / fps
+                rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+                image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+                result = landmarker.detect_for_video(image, int((t - actual_start) * 1000))
+                js = {}
+                if result.pose_landmarks:
+                    lm = result.pose_landmarks[0]
+                    for name, source in JOINTS.items():
+                        if source is not None:
+                            js[name] = point(lm, source, width, height)
+                    # Vision's neck/root points are absent from MediaPipe; derive their midpoints.
+                    ls, rs = lm[11], lm[12]
+                    lh, rh = lm[23], lm[24]
+                    def midpoint(a, b):
+                        return [float((a.x + b.x) / 2), float(1 - (a.y + b.y) / 2),
+                                max(0.0, min(1.0, min(float(a.visibility), float(b.visibility))))]
+                    js["neck"] = midpoint(ls, rs)
+                    js["root"] = midpoint(lh, rh)
+                # The detector only needs a small image; coordinates are normalized to the source frame.
+                small_h = 360
+                small_w = max(2, int(small_h * width / height))
+                small = cv2.resize(bgr, (small_w, small_h), interpolation=cv2.INTER_AREA)
+                ball = ball_in_frame(small, small_w, small_h)
+                elapsed = t - actual_start
+                frames.append({"t": round(elapsed, 6), "j": js, "ball": ball})
+                if args.sheet and index % preview_every == 0:
+                    preview_w = 320
+                    preview_h = max(1, int(height * preview_w / width))
+                    preview_frames.append((cv2.resize(bgr, (preview_w, preview_h), interpolation=cv2.INTER_AREA), js, ball, elapsed))
+                index += 1
+                if index % 30 == 0:
+                    print(f"已处理 {elapsed:.1f}s / {end - start:.1f}s", flush=True)
+            frame_index += 1
 
     cap.release()
     if len(frames) < 8:
         raise SystemExit("有效帧不足 8 帧；请检查视频和时间区间")
+    found = sum(1 for f in frames if len(f["j"]) >= 15)
+    balls = sum(1 for f in frames if f["ball"] is not None)
+    if found < 8:
+        raise SystemExit(f"完整身体识别只有 {found} 帧，至少需要 8 帧；请检查机位、光线和人物是否全身入镜")
     data = {"fps": 1 / step, "aspect": width / height, "cuts": [], "frames": frames}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     if args.sheet:
         draw_sheet(cv2, preview_frames, args.sheet)
-    found = sum(1 for f in frames if len(f["j"]) >= 15)
-    balls = sum(1 for f in frames if f["ball"] is not None)
     print(f"帧数 {len(frames)}；人体识别 {found} 帧；识别到篮球 {balls} 帧；动作 JSON：{args.output}")
 
 

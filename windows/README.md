@@ -35,6 +35,8 @@
 | --- | --- |
 | 开始蹦迪 / 暂停 / 恢复桌面 | 开始、暂停、图标飞回原位并撤掉舞台 |
 | 模式 | 打篮球（默认）、列队、律动、自由；勾「自动切换」会轮流播 |
+| 动作 | 在动作捕捉动作之间切换；「添加动作」导入动作 JSON |
+| 配乐 / 静音 | 为当前动作选择 MP3 或 WAV；开始、暂停、继续和停止时同步控制。静音默认关闭 |
 | 篮球 | 「打篮球」里用哪个图标当球。默认是第一个图标 |
 | 跟着电脑正在播放的音乐跳 | 默认勾上。不勾或没声音时按内置的 120 拍跳 |
 | 速度 / 幅度 / 数量 | 舞步快慢、摆动大小、图标总数（跳舞中拖完松手，过一两秒图标会按新数量重新排一次）。打篮球里「幅度」是动作夸张程度：默认位置是原样，越大手脚挥得越开（为了不出画，小人会相应缩小一些） |
@@ -93,15 +95,21 @@ Windows 版目前只在作者的一台 Windows 10 笔记本上跑过。下面这
 1. 按 `Win+R`，粘贴 `%LocalAppData%\DesktopDance` 回车。
 2. 里面的 `desktop-dance.log` 就是日志（只记录程序自己做了什么，不含文件内容；但会有桌面图标的名字和壁纸文件的路径，路径里通常带你的电脑用户名。公开贴出来之前可以先把这些抹掉）。
 
-同一个文件夹里的 `settings.json` 记着上次选的篮球、两个勾选项和界面语言，删掉就恢复默认。日志始终是中文，不随界面语言变。
+同一个文件夹里的 `settings.json` 记着上次选的篮球、动作、系统声音、静音、录屏隐藏和界面语言，删掉就恢复默认。日志始终是中文，不随界面语言变。
 
-## 打篮球的动作从哪来
+## 动作数据和配乐
 
-和 Mac 版用的是同一份数据：[motion/basketball-motion.json](../motion/basketball-motion.json)。
-它是从一段全身入镜的运球视频里逐帧取出的 17 个关节的位置（动作捕捉），文件里**只有关节坐标**，不含任何视频画面。
-想换动作的话，用 Mac 版提取出新的 json，放到 `%LocalAppData%\DesktopDance\basketball-motion.json` 即可，不用重新构建。
+程序内置的篮球动作是 [motion/basketball-motion.json](../motion/basketball-motion.json)。要添加动作，在「动作」行选择「添加动作」，导入动作 JSON。再选中该动作并用「选择配乐」导入 MP3 或 WAV。文件会复制到 `%LocalAppData%\DesktopDance\Motions`，不需要重新构建。无道具动作会把所有图标用于人体；道具识别目前限篮球。
+
+### 在 Windows 上从视频生成动作 JSON
+
+仓库提供一个独立的 Python 提取工具，使用 MediaPipe 识别人体、OpenCV 读取本地视频；它与 DanceDesktop 主程序分开，不会把模型或 Python 运行环境打进桌面程序。需要 Python 3.10–3.12 和一次性下载的 MediaPipe Pose Landmarker Lite 模型。详细步骤见 [tools/windows-motion-extractor/README.md](../tools/windows-motion-extractor/README.md)。
+
+动作素材要求：一个人、全身入镜、机位固定、片段内没有剪辑。工具生成 17 关节 JSON 和可选检查图。核对检查图后，在控制面板导入 JSON。
 
 ## 从源码构建
+
+本次动作导入、Windows 提取器和配乐功能的实现及验证状态见[执行记录](../docs/implementation-results.zh-CN.md)。
 
 不想用现成的 exe，可以自己构建。需要一台 Windows 电脑和 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)：
 
@@ -109,7 +117,7 @@ Windows 版目前只在作者的一台 Windows 10 笔记本上跑过。下面这
 dotnet publish windows/DesktopDance.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
 ```
 
-生成的 `publish\DesktopDance.exe` 就是成品。仓库里的 [GitHub Actions 流程](../.github/workflows/windows-build.yml) 做的是同一件事。
+生成的 `publish\DanceDesktop.exe` 就是成品。
 
 代码怎么分的：
 
@@ -123,8 +131,8 @@ dotnet publish windows/DesktopDance.csproj -c Release -r win-x64 --self-containe
 | [src/Controller.cs](src/Controller.cs) | 开始 / 暂停 / 恢复的总控 |
 | [src/Panel.cs](src/Panel.cs) | 控制窗口 |
 | [src/HotKeys.cs](src/HotKeys.cs) | `Esc` 热键 |
-| [src/SelfTest.cs](src/SelfTest.cs) | 自检（`DesktopDance.exe --selftest 输出文件夹`）：只算不开窗口 |
-| [src/LiveTest.cs](src/LiveTest.cs) | 实跑测试（`DesktopDance.exe --livetest 输出文件夹`）：像人一样逐行操作控制窗口上的每个控件（开始、模式、自动切换、篮球、跟音乐、速度、幅度、数量、语言、暂停、图标名称、录屏隐藏），每一行核对后台真的照办了、窗口上显示对了；再用按 Esc / 「恢复桌面」/ 点桌面各恢复一次，每次核对舞台窗口没了、图标位置没变。只有这个测试模式会截屏和模拟按键、鼠标点击；平时运行的程序不做这些事 |
+| [src/SelfTest.cs](src/SelfTest.cs) | 自检（`DanceDesktop.exe --selftest 输出文件夹`）：只算不开窗口 |
+| [src/LiveTest.cs](src/LiveTest.cs) | 实跑测试（`DanceDesktop.exe --livetest 输出文件夹`）：像人一样逐行操作控制窗口上的每个控件（开始、模式、自动切换、篮球、跟音乐、速度、幅度、数量、语言、暂停、图标名称、录屏隐藏），每一行核对后台真的照办了、窗口上显示对了；再用按 Esc / 「恢复桌面」/ 点桌面各恢复一次，每次核对舞台窗口没了、图标位置没变。只有这个测试模式会截屏和模拟按键、鼠标点击；平时运行的程序不做这些事 |
 
 ## 致谢与许可证
 

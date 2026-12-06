@@ -1,6 +1,6 @@
 [English](README.md) | **中文**
 
-# 桌面图标跳舞 · DesktopDance
+# DanceDesktop · 桌面图标跳舞
 
 **你桌面上的图标，会自己站起来打篮球。**
 
@@ -8,6 +8,7 @@
 
 - 🏀 **四种玩法**：打篮球、列队、律动、自由
 - 🎵 **跟着音乐跳**：听的是电脑正在放的歌，不用麦克风
+- 🎞️ **导入动作与配乐**：可导入动作 JSON，并为每个捕捉动作单独选配乐
 - 🎯 **用你自己的图标**：桌面上有什么就用什么，哪个图标当篮球也由你挑
 - 🔒 **不动你的文件**：不删、不改名、不移动，关掉程序桌面就是原样
 - 💻 **Mac 和 Windows 都有**，非商业使用免费，源码公开
@@ -22,27 +23,29 @@
 
 点上面的按钮就会开始下载，不用注册、不用登录。
 
+下载链接和截图目前对应旧版 v1.0（包内名称及截图仍是旧名）；从当前源码构建的新版本名称为 **DanceDesktop**。
+
 - **不知道自己是哪种电脑？** 屏幕左上角有苹果图标的是 Mac；屏幕下方有四个小方块图标的是 Windows。
 - **Mac** 需要系统是 macOS 14.2 或更新。查看方法：点屏幕左上角的苹果图标 → 「关于本机」。
 - **Windows** 需要 64 位的 Windows 10 或 Windows 11。已在一台 Windows 10 笔记本上亲手测过；每次构建还会在一台和 Windows 11 同一代系统的机器上自动跑一遍（开始、逐项操作、恢复）。还没有人在 Windows 11 电脑上亲手试过，遇到问题请[在这里留言告诉我](https://github.com/jiafufang63-cpu/DesktopDance/issues/new)（需要一个免费的 GitHub 账号）。
 
 ## Mac：怎么打开（只有第一次要多点几下）
 
-**第 1 步：解压。** 下载完成后，打开「下载」文件夹，找到 `DesktopDance-mac.zip`，双击它。旁边会多出一个叫 `DesktopDance` 的图标（一个彩色小人）。（用 Safari 下载的话通常已经自动解压好了：「下载」里直接就有 `DesktopDance`，跳到第 2 步。）
+**第 1 步：解压。** 下载完成后，打开「下载」文件夹，找到 `DesktopDance-mac.zip`，双击它。旁边会多出一个叫 `DanceDesktop` 的图标（一个彩色小人）。（用 Safari 下载的话通常已经自动解压好了：「下载」里直接就有 `DanceDesktop`，跳到第 2 步。）
 
-**第 2 步：双击 `DesktopDance`。** 会弹出下面这个提示。这是正常的：苹果对所有没有向它付费的免费软件都会这样提示，不代表软件有问题。点 **「完成」**。（不要点「移到废纸篓」。）
+**第 2 步：双击 `DanceDesktop`。** 会弹出下面这个提示。这是正常的：苹果对所有没有向它付费的免费软件都会这样提示，不代表软件有问题。点 **「完成」**。（不要点「移到废纸篓」。）
 
-<img src="docs/open-1.png" width="300" alt="提示：未打开 DesktopDance">
+<img src="docs/open-1.png" width="300" alt="提示：未打开 DanceDesktop">
 
-**第 3 步：告诉电脑「我要打开它」。** 点屏幕左上角的苹果图标 → **「系统设置」** → 左边点 **「隐私与安全性」** → 右边一直往下翻，翻到「安全性」这几个字，下面有一行「已阻止 DesktopDance」，点它右边的 **「仍要打开」**。
+**第 3 步：告诉电脑「我要打开它」。** 点屏幕左上角的苹果图标 → **「系统设置」** → 左边点 **「隐私与安全性」** → 右边一直往下翻，翻到「安全性」这几个字，下面有一行「已阻止 DanceDesktop」，点它右边的 **「仍要打开」**。
 
 <img src="docs/open-2.png" width="620" alt="系统设置里的「仍要打开」按钮">
 
 **第 4 步：确认。** 再弹出一个窗口时，点 **「仍要打开」**，然后输入你的开机密码（或者按指纹）。
 
-完成。以后直接双击 `DesktopDance` 就能打开，不用再做这几步。
+完成。以后直接双击 `DanceDesktop` 就能打开，不用再做这几步。
 
-> 找不到「仍要打开」？先回去再双击一次 `DesktopDance`，点「完成」，然后马上去「隐私与安全性」里看。这个按钮只在刚被拦住之后才出现。
+> 找不到「仍要打开」？先回去再双击一次 `DanceDesktop`，点「完成」，然后马上去「隐私与安全性」里看。这个按钮只在刚被拦住之后才出现。
 
 ## Windows：怎么打开（只有第一次要多点几下）
 
@@ -67,13 +70,13 @@
 
 <img src="docs/open-win-warning.png" width="420" alt="「打开文件 - 安全警告」窗口，点「运行」">
 
-**第 4 步：等几秒。** 第一次打开要等几秒钟，然后屏幕**左下角**会出现一个小窗口，标题是 `DesktopDance`。看到它就成功了。
+**第 4 步：等几秒。** 第一次打开要等几秒钟，然后屏幕**左下角**会出现一个小窗口，标题是 `DanceDesktop`。看到它就成功了。
 
-<img src="docs/open-win-panel.png" width="300" alt="左下角出现的 DesktopDance 小窗口">
+<img src="docs/open-win-panel.png" width="300" alt="左下角出现的 DanceDesktop 小窗口">
 
 完成。以后直接双击这个文件就能打开，一般不会再出现这个提示。它不需要安装；想把文件挪到别的地方（比如拖到桌面上）也可以；以后不想要了，直接删掉这个文件就行。
 
-> 双击之后什么都没出现？先等十秒钟，再看看屏幕最下面的任务栏里有没有 `DesktopDance`。个别杀毒软件会拦没有签名的新软件，如果它弹了提示，选「允许」。还是不行的话请[在这里留言告诉我](https://github.com/jiafufang63-cpu/DesktopDance/issues/new)。
+> 双击之后什么都没出现？先等十秒钟，再看看屏幕最下面的任务栏里有没有 `DanceDesktop`。个别杀毒软件会拦没有签名的新软件，如果它弹了提示，选「允许」。还是不行的话请[在这里留言告诉我](https://github.com/jiafufang63-cpu/DesktopDance/issues/new)。
 
 ## 怎么玩
 
@@ -94,10 +97,10 @@
 点小窗口里的「恢复桌面」。还不行就直接关掉那个小窗口，桌面会立刻恢复。
 
 **放着歌，它却不跟着跳？**
-看一下小窗口里「跟着电脑正在播放的音乐跳」有没有打勾。Mac 上如果一直显示「没听到声音」：系统设置 → 隐私与安全性 → 录屏与系统录音 → 翻到最下面「仅系统录音」，把 DesktopDance 打开。
+看一下小窗口里「跟着电脑正在播放的音乐跳」有没有打勾。Mac 上如果一直显示「没听到声音」：系统设置 → 隐私与安全性 → 录屏与系统录音 → 翻到最下面「仅系统录音」，把 DanceDesktop 打开。
 
 **怎么删掉它？**
-Mac：把 `DesktopDance` 拖进废纸篓。Windows：删掉 `DesktopDance-win.exe`。它没有在电脑里安装别的东西，只会留下一个很小的设置和日志文件夹，位置见[隐私说明](PRIVACY.md)。
+Mac：把 `DanceDesktop` 拖进废纸篓。Windows：删掉 `DesktopDance-win.exe`。它没有在电脑里安装别的东西，只会留下一个很小的设置和日志文件夹，位置见[隐私说明](PRIVACY.md)。
 
 ---
 
@@ -109,6 +112,8 @@ Mac：把 `DesktopDance` 拖进废纸篓。Windows：删掉 `DesktopDance-win.ex
 | --- | --- |
 | 开始蹦迪 / 暂停 / 恢复桌面 | 开始、暂停、图标飞回原位并撤掉舞台 |
 | 模式 | 打篮球（默认）、列队、律动、自由；勾「自动切换」会轮流播 |
+| 动作 | 在动作捕捉类动作之间切换；「添加动作」导入 JSON |
+| 配乐 / 静音 | 为当前动作选择 MP3、WAV 等音频；开始、暂停、继续和停止会同步控制。静音默认关闭 |
 | 篮球 | 「打篮球」里用哪个图标当球，选了立刻换。默认用第一个应用图标（Windows 版是第一个图标）。菜单里列的是你这台电脑上场的那些图标（你的桌面文件和你装的应用），每个人看到的都不一样 |
 | 跟着电脑正在播放的音乐跳 | 默认勾上。不勾或没声音时按内置的 120 拍跳 |
 | 速度 / 幅度 / 数量 | 舞步快慢、摆动大小、图标总数（拖完松手，图标会按新数量重新排一次）。打篮球里「幅度」是动作夸张程度：默认位置是原样，越大手脚挥得越开（为了不出画，小人会相应缩小一些） |
@@ -132,7 +137,7 @@ Mac：把 `DesktopDance` 拖进废纸篓。Windows：删掉 `DesktopDance-win.ex
 
 不需要「辅助功能」权限，**不会申请「屏幕录制」权限**，从不使用麦克风，不联网。
 
-如果放着歌却一直显示「没听到声音」：系统设置 → 隐私与安全性 → 录屏与系统录音 → 最下面「仅系统录音」里打开 DesktopDance。
+如果放着歌却一直显示「没听到声音」：系统设置 → 隐私与安全性 → 录屏与系统录音 → 最下面「仅系统录音」里打开 DanceDesktop。
 
 ## 从源码构建（Mac）
 
@@ -140,7 +145,7 @@ Windows 版见 [windows/README.md](windows/README.md)。只需要 Xcode 命令�
 
 ```bash
 ./build.sh
-open build/DesktopDance.app
+open build/DanceDesktop.app
 ```
 
 打一个可以发给别人的通用版压缩包（`dist/DesktopDance-mac.zip`）：
@@ -153,7 +158,9 @@ open build/DesktopDance.app
 
 ## 怎么改
 
-**歌词**：默认不显示。想在顶部叠歌词，用命令行带一个 `.lrc` 文件启动：`open build/DesktopDance.app --args --lyrics 你的歌词.lrc`，每行 `[分:秒.百分秒]歌词`，参考 [lyrics/placeholder.lrc](lyrics/placeholder.lrc)；歌词按自己的时间表循环，不和正在播的歌对齐。本地音频文件同理：`--audio 文件` 会改为播放并跟随那个文件。
+**歌词**：默认不显示。想在顶部叠歌词，用命令行带一个 `.lrc` 文件启动：`open build/DanceDesktop.app --args --lyrics 你的歌词.lrc`，每行 `[分:秒.百分秒]歌词`，参考 [lyrics/placeholder.lrc](lyrics/placeholder.lrc)；歌词按自己的时间表循环，不和正在播的歌对齐。本地音频文件同理：`--audio 文件` 会改为播放并跟随那个文件。
+
+**导入动作和配乐**：在控制面板的「动作」里导入动作 JSON，在「配乐」里为选中的动作导入音频。文件会复制到应用数据目录的 `Motions` 子目录；动作文件不包含原视频画面。MP3 和 WAV 建议用于 Mac / Windows 互通。静音开关默认关闭，已配乐的动作会在开始时播放，并在切换动作、暂停、继续、停止时同步控制。
 
 **队形和舞步**都在 [Sources/Choreo.swift](Sources/Choreo.swift)，每个模式是一个函数：
 
@@ -174,10 +181,10 @@ open build/DesktopDance.app
 改完运行 `./build.sh`。想不开窗口先看队形，可以离屏渲染成图片：
 
 ```bash
-./build/DesktopDance.app/Contents/MacOS/DesktopDance --render-test /tmp/dance-preview
+./build/DanceDesktop.app/Contents/MacOS/DanceDesktop --render-test /tmp/dance-preview
 ```
 
-## 打篮球的动作从哪来
+## 动作数据从哪来
 
 「打篮球」不是手写的动作，而是**动作捕捉**：从一段全身入镜的运球视频里，用 macOS 自带的人体姿态识别逐帧取出 17 个关节的位置，再按颜色找出篮球，存成 [motion/basketball-motion.json](motion/basketball-motion.json)。小人就是照着这份数据动的，一轮 16.8 秒：低位运球 → 换手 → 球举到肩 → 指尖转球 → 抛球 → 转身、叉腿、伸臂，然后循环。球被抛走后，当球的图标会淡出，回到开头时再出现。
 
@@ -186,12 +193,14 @@ open build/DesktopDance.app
 想换成别的视频（别的舞、你自己跳的）：
 
 ```bash
-./build/DesktopDance.app/Contents/MacOS/DesktopDance --extract-pose 你的视频.mp4 motion/basketball-motion.json --sheet /tmp/check.png --from 起始秒 --to 结束秒
+./build/DanceDesktop.app/Contents/MacOS/DanceDesktop --extract-pose 你的视频.mp4 motion/basketball-motion.json --sheet /tmp/check.png --from 起始秒 --to 结束秒
 ```
 
-然后 `./build.sh`。`--sheet` 会生成一张叠了骨架的检查图，用来确认识别得准不准。要求：单人、全身入镜、同一个机位（中途切镜头的话分段提取，或只取一段）。视频要是 H.264/HEVC 编码；VP9 的先用 `ffmpeg -i in.webm -c:v h264_videotoolbox out.mp4` 转一下。
+`--sheet` 会生成一张叠了骨架的检查图，用来确认识别得准不准。要求：单人、全身入镜、同一个机位（中途切镜头的话分段提取，或只取一段）。视频要是 H.264/HEVC 编码；VP9 的先用 `ffmpeg -i in.webm -c:v h264_videotoolbox out.mp4` 转一下。新的动作建议保存为单独的 JSON，再在控制面板点「添加动作」；不需要覆盖内置文件或重新构建。
 
 找不到这个数据文件时，会退回一套手写的简化动作（`proceduralSkeleton()`）。
+
+Windows 用户也可以使用独立的本地提取器：[tools/windows-motion-extractor](tools/windows-motion-extractor)。它使用 MediaPipe 和 OpenCV 从本地视频生成同格式 JSON，不会把视频上传，也不会把姿态识别模型塞进 DanceDesktop。安装、下载模型、提取和骨架预览步骤见该工具的 [README](tools/windows-motion-extractor/README.md)。导出后在控制面板点「添加动作」即可；无道具动作会把全部图标分配给人体，道具检测目前只支持篮球。
 
 ## 它怎么保证桌面不出事
 
@@ -206,7 +215,7 @@ open build/DesktopDance.app
 
 ## 已知限制
 
-- **有图标的桌面需要一张壁纸来盖住真图标**，用的是系统壁纸文件，不需要任何权限。如果你的壁纸是第三方软件画的（动态壁纸软件），壁纸文件会和屏幕上看到的不一样；这种情况下想要无缝，可以自己到 系统设置 → 隐私与安全性 → 录屏与系统录音 里手动加上 DesktopDance，程序发现有权限就会改用实时截取的壁纸。程序自己不会弹窗要这个权限。
+- **有图标的桌面需要一张壁纸来盖住真图标**，用的是系统壁纸文件，不需要任何权限。如果你的壁纸是第三方软件画的（动态壁纸软件），壁纸文件会和屏幕上看到的不一样；这种情况下想要无缝，可以自己到 系统设置 → 隐私与安全性 → 录屏与系统录音 里手动加上 DanceDesktop，程序发现有权限就会改用实时截取的壁纸。程序自己不会弹窗要这个权限。
 - **动态壁纸**：有遮罩时铺的是一张静止的壁纸截图，动态壁纸在跳舞期间看起来会定住。桌面为空时没有遮罩，不受影响。
 - 跳舞期间 `Esc` 被全局占用（为了随时能恢复），其他程序暂时收不到 `Esc`。
 - 桌面文件用系统的 QuickLook 缩略图（和 Finder 显示的一致）；个别类型 1.5 秒内取不到缩略图时退回通用图标。
@@ -214,6 +223,8 @@ open build/DesktopDance.app
 - 「打篮球」跟音乐的方式是**快慢**：歌快动作就快，歌慢动作就慢（100 拍为原速，0.75–1.4 倍之间平滑变化），不会在每个鼓点上抖一下。它不保证每次拍球正好踩在鼓点上。列队、律动、自由三个模式是逐拍跟的。
 
 ## 自测记录
+
+本次动作导入、Windows 提取器和配乐改动的实施与验证结果见[执行记录](docs/implementation-results.zh-CN.md)。
 
 主要在一台 macOS 27.0.1、4K@120Hz、Apple 芯片的 Mac 上测；另外用 GitHub 的机器在 macOS 15（Apple 芯片）、macOS 15（Intel）、macOS 26（Apple 芯片）上各跑了一遍。
 

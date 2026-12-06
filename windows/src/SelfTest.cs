@@ -10,7 +10,7 @@ using System.Windows.Threading;
 namespace DesktopDance
 {
     /// <summary>
-    /// 自检：DesktopDance.exe --selftest &lt;输出文件夹&gt;
+    /// 自检：DanceDesktop.exe --selftest &lt;输出文件夹&gt;
     /// 第一部分是纯计算（动作数据、四种队形、节拍检测），有一项不对就返回 1。
     /// 第二部分是探测这台机器（读桌面、取图标、铺壁纸、离屏画一张图），只记录，不影响结果。
     /// 不开窗口、不注册热键、不接声卡——那些只能在真人面前的 Windows 上看。
