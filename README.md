@@ -115,7 +115,7 @@ More detail follows, for people who want to know what every control does or want
 
 | Control | What it does |
 | --- | --- |
-| Start / Pause / Restore | Start, pause, or send the icons back and remove the stage |
+| Start / Pause / Restore | On Windows, start minimizes other visible app windows, pause keeps them minimized, and restore brings them back. The icons return to place and the stage is removed |
 | Action | Actions are listed alphabetically. Kunmen Form 1, Line, Groove, and Free are built in; **Add motion** imports a JSON action named after its file |
 | Auto switch | Cycles through built-in actions |
 | Ball | Only shown for Kunmen Form 1; choose which icon is the ball. Defaults to the first app icon |

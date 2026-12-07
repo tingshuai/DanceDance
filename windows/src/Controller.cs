@@ -232,6 +232,7 @@ namespace DesktopDance
         {
             State = s;
             stage?.SetTaskbarVisible(s != DanceState.Running);
+            if (s == DanceState.Idle) OtherWindowsVisibility.Restore();
             Changed?.Invoke();
         }
 
@@ -241,6 +242,7 @@ namespace DesktopDance
         {
             if (State == DanceState.Paused) { TogglePause(); return; }
             if (State != DanceState.Idle) return;
+            OtherWindowsVisibility.MinimizeVisibleOthers();
             note = Msg.None;
             verifyNote = Msg.None;
             SetState(DanceState.Preparing);

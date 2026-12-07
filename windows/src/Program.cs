@@ -46,7 +46,11 @@ namespace DesktopDance
             }
 
             string version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "?";
-            AppDomain.CurrentDomain.ProcessExit += (s, e) => TaskbarVisibility.Restore();
+            AppDomain.CurrentDomain.ProcessExit += (s, e) =>
+            {
+                TaskbarVisibility.Restore();
+                OtherWindowsVisibility.Restore();
+            };
             Log.StartSession("桌面图标跳舞 Windows 版 " + version + " · " + Environment.OSVersion.VersionString + " · " + RuntimeInformation.FrameworkDescription);
 
             Log.Write("界面语言：" + (lang == Lang.Zh ? "中文" : "English") + "（" + langFrom + "）");

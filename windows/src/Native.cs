@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -48,7 +49,8 @@ namespace DesktopDance
         public const long WS_EX_TOOLWINDOW = 0x00000080L;
         public const long WS_EX_NOACTIVATE = 0x08000000L;
         public static readonly IntPtr HWND_BOTTOM = new IntPtr(1);
-        public const int SW_HIDE = 0, SW_SHOW = 5;
+        public const int SW_HIDE = 0, SW_SHOW = 5, SW_MINIMIZE = 6, SW_SHOWNOACTIVATE = 4;
+        public const uint GW_OWNER = 4;
         public const uint SWP_NOSIZE = 0x0001, SWP_NOMOVE = 0x0002, SWP_NOZORDER = 0x0004, SWP_NOACTIVATE = 0x0010;
         public const int WM_WINDOWPOSCHANGING = 0x0046, WM_MOUSEACTIVATE = 0x0021, WM_HOTKEY = 0x0312, WM_APP = 0x8000;
         public const int MA_NOACTIVATE = 3;
@@ -83,6 +85,29 @@ namespace DesktopDance
 
         [DllImport("user32.dll")]
         public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+        public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+        [DllImport("user32.dll")]
+        public static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
+
+        [DllImport("user32.dll")]
+        public static extern bool IsIconic(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        public static extern bool IsWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
+        [DllImport("user32.dll", EntryPoint = "GetClassNameW", CharSet = CharSet.Unicode)]
+        public static extern int GetClassName(IntPtr hWnd, StringBuilder className, int maxCount);
+
+        [DllImport("user32.dll", EntryPoint = "GetWindowTextLengthW", CharSet = CharSet.Unicode)]
+        public static extern int GetWindowTextLength(IntPtr hWnd);
+
+        [DllImport("user32.dll", EntryPoint = "GetWindowTextW", CharSet = CharSet.Unicode)]
+        public static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int maxCount);
 
         [DllImport("gdi32.dll", SetLastError = true)]
         public static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
@@ -189,6 +214,59 @@ namespace DesktopDance
         }
 
         public static void Restore() => SetHidden(false);
+    }
+
+    /// <summary>记录并最小化开始前可见的其它应用窗口；恢复桌面时只还原本程序最小化的窗口。</summary>
+    internal static class OtherWindowsVisibility
+    {
+        static readonly List<IntPtr> minimized = new List<IntPtr>();
+
+        public static void MinimizeVisibleOthers()
+        {
+            Restore();
+            uint ownProcess = (uint)Environment.ProcessId;
+            Native.EnumWindows((hWnd, _) =>
+            {
+                try
+                {
+                    if (hWnd == IntPtr.Zero || !Native.IsWindowVisible(hWnd) || Native.IsIconic(hWnd)) return true;
+                    if (Native.GetWindow(hWnd, Native.GW_OWNER) != IntPtr.Zero) return true;
+                    Native.GetWindowThreadProcessId(hWnd, out uint processId);
+                    if (processId == ownProcess) return true;
+
+                    var className = new StringBuilder(128);
+                    Native.GetClassName(hWnd, className, className.Capacity);
+                    string cls = className.ToString();
+                    if (cls is "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "Progman" or "WorkerW") return true;
+                    if (Native.GetWindowTextLength(hWnd) <= 0) return true;
+
+                    minimized.Add(hWnd);
+                    Native.ShowWindow(hWnd, Native.SW_MINIMIZE);
+                }
+                catch (Exception ex) { Log.Write("最小化其它窗口时出错：" + ex.Message); }
+                return true;
+            }, IntPtr.Zero);
+            Log.Write("开始蹦迪时最小化了 " + minimized.Count + " 个其它应用窗口");
+        }
+
+        public static void Restore()
+        {
+            int restored = 0;
+            foreach (IntPtr hWnd in minimized)
+            {
+                try
+                {
+                    if (Native.IsWindow(hWnd))
+                    {
+                        Native.ShowWindow(hWnd, Native.SW_SHOWNOACTIVATE);
+                        restored++;
+                    }
+                }
+                catch (Exception ex) { Log.Write("恢复其它窗口时出错：" + ex.Message); }
+            }
+            minimized.Clear();
+            if (restored > 0) Log.Write("恢复桌面时还原了 " + restored + " 个其它应用窗口");
+        }
     }
 
     // ================= COM 接口 =================
