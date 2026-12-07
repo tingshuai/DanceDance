@@ -6,7 +6,7 @@
 
 Click **Start** and your files and app icons assemble into a little figure that dribbles and spins. The faster your music, the faster it plays. Press `Esc` and every icon is back where it was.
 
-- 🏀 **Four modes**: Basketball, Line, Groove, Free
+- 🏀 **Built-in actions**: Basketball, Line, Groove, Free, plus imported motion files
 - 🎞️ **Import captured moves**: add motion JSON files and pair music with each move
 - 🎵 **Follows your music**: it listens to what the computer is playing, no microphone
 - 🎯 **Your own icons**: it uses whatever is on your desktop, and you pick which icon is the ball
@@ -115,8 +115,9 @@ More detail follows, for people who want to know what every control does or want
 | Control | What it does |
 | --- | --- |
 | Start / Pause / Restore | Start, pause, or send the icons back and remove the stage |
-| Mode | Basketball (default), Line, Groove, Free; tick **Auto switch** to cycle through them |
-| Ball | Which icon plays the basketball in Basketball mode (changes immediately). Default is the first app icon (on Windows: the first icon). The menu lists the icons taking part on your own computer (your desktop files and your installed apps), so everyone sees a different list |
+| Action | Basketball, Line, Groove, and Free are built in; **Add motion** imports a JSON action named after its file |
+| Auto switch | Cycles through built-in actions |
+| Ball | Only shown for Basketball; choose which icon is the ball. Defaults to the first app icon |
 | Follow the music playing on this Mac (Windows: …on this PC) | On by default; when off or silent, it dances to a built-in 120 BPM beat |
 | Speed / Size / Number | Speed, how big the moves are, and the number of icons (after you let go, the icons regroup with the new number). In Basketball mode, Size is how exaggerated the moves are: the default position is the original motion, higher swings the limbs wider (the figure shrinks a little so nothing leaves the frame) |
 | Names | Show icon names under the icons. Turn it off for cleaner recordings |
@@ -200,7 +201,7 @@ To use another video (a different dance, or yourself):
 
 If the data file is missing, a simple hand-written routine (`proceduralSkeleton()`) is used instead.
 
-Use the control panel's **Motion** picker to select an imported clip, **Add motion** to import a JSON file, and **Choose music** to pair an MP3/WAV track with that motion. The files are copied under the app's `Motions` data folder. Music starts and pauses with the selected captured move; **Mute** is off by default. Moves without a tracked ball use all icons for the body.
+Use the control panel's **Action** picker to select a built-in or imported action. **Add motion** imports a JSON file whose basename becomes the action name. **Choose music** pairs an MP3/WAV track with the selected action. The files are copied under the app's `Motions` data folder. **Mute** is off by default. Imported moves without a tracked ball use all icons for the body.
 
 Windows users can create compatible JSON files with the separate local tool at [tools/windows-motion-extractor](tools/windows-motion-extractor). It uses MediaPipe and OpenCV, keeps the video local, and does not add the pose model or Python runtime to the DanceDesktop app. Setup and usage are in its [README](tools/windows-motion-extractor/README.md).
 

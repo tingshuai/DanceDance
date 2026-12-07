@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Media;
@@ -103,10 +104,52 @@ namespace DesktopDance
             set { muteMotionMusic = value; motionPlayer.Muted = value; Changed?.Invoke(); }
         }
         public IReadOnlyList<string> MotionIds => MotionLibrary.Ids;
-        public string MotionMusicName => MotionLibrary.AudioPath(selectedMotionId) is string p ? System.IO.Path.GetFileName(p) : L.T("未设置", "Not set");
-        public string? MotionMusicPath => MotionLibrary.AudioPath(selectedMotionId);
+        public IReadOnlyList<string> ActionIds => new[] { "builtin:snake", MotionLibrary.BuiltinId, "builtin:groove", "builtin:free" }
+            .Concat(MotionLibrary.Ids.Where(id => id != MotionLibrary.BuiltinId).Select(id => "file:" + id)).ToArray();
+        public string SelectedActionId => mode switch
+        {
+            DanceMode.Snake => "builtin:snake",
+            DanceMode.Groove => "builtin:groove",
+            DanceMode.Free => "builtin:free",
+            _ => selectedMotionId == MotionLibrary.BuiltinId ? selectedMotionId : "file:" + selectedMotionId,
+        };
+        public string ActionTitle(string id) => id switch
+        {
+            "builtin:snake" => L.T("列队", "Line"),
+            MotionLibrary.BuiltinId => L.T("打篮球", "Basketball"),
+            "builtin:groove" => L.T("律动", "Groove"),
+            "builtin:free" => L.T("自由", "Free"),
+            _ => id.Substring("file:".Length),
+        };
+        string SelectedAudioId => SelectedActionId switch
+        {
+            "builtin:snake" => "action-snake",
+            "builtin:groove" => "action-groove",
+            "builtin:free" => "action-free",
+            _ => selectedMotionId,
+        };
+        public string MotionMusicName => MotionLibrary.AudioPath(SelectedAudioId) is string p ? System.IO.Path.GetFileName(p) : L.T("未设置", "Not set");
+        public string? MotionMusicPath => MotionLibrary.AudioPath(SelectedAudioId);
         public bool MotionHasBall => choreo.Clip?.HasBall ?? true;
+        public bool ShowsBasketballControls => mode == DanceMode.Figure && selectedMotionId == MotionLibrary.BuiltinId;
         public void RefreshMotionAudio() { if (IsActive) RestartAudio(); Changed?.Invoke(); }
+        public void ImportMotionAudio(string source) { MotionLibrary.ImportAudio(source, SelectedAudioId); RefreshMotionAudio(); }
+
+        public void SelectAction(string id)
+        {
+            if (!ActionIds.Contains(id) || SelectedActionId == id) return;
+            switch (id)
+            {
+                case "builtin:snake": Mode = DanceMode.Snake; break;
+                case "builtin:groove": Mode = DanceMode.Groove; break;
+                case "builtin:free": Mode = DanceMode.Free; break;
+                default:
+                    SelectedMotionId = id == MotionLibrary.BuiltinId ? id : id.Substring("file:".Length);
+                    Mode = DanceMode.Figure;
+                    break;
+            }
+            Changed?.Invoke();
+        }
 
         // ---- 状态 ----
         public int Fps { get; private set; }
@@ -514,7 +557,7 @@ namespace DesktopDance
         void StartAudio()
         {
             analyzer.Reset();
-            string? paired = mode == DanceMode.Figure ? MotionLibrary.AudioPath(selectedMotionId) : null;
+            string? paired = MotionLibrary.AudioPath(SelectedAudioId);
             if (paired != null)
             {
                 try
@@ -598,7 +641,7 @@ namespace DesktopDance
 
         void RefreshLabels()
         {
-            stage?.Host.SetLabelsVisible(showLabels, mode == DanceMode.Figure && MotionHasBall ? choreo.BallIndex : -1);
+            stage?.Host.SetLabelsVisible(showLabels, ShowsBasketballControls && MotionHasBall ? choreo.BallIndex : -1);
         }
 
         /// <summary>后台刷新「可以当篮球的图标名字」。</summary>

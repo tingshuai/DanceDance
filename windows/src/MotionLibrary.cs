@@ -40,7 +40,8 @@ namespace DesktopDance
             if (string.IsNullOrWhiteSpace(baseId)) baseId = "motion-" + Guid.NewGuid().ToString("N").Substring(0, 8);
             string id = baseId;
             int suffix = 2;
-            while (File.Exists(Path.Combine(AppPaths.MotionsDir, id + ".json"))) id = baseId + "-" + suffix++;
+            while (string.Equals(id, BuiltinId, StringComparison.OrdinalIgnoreCase) || File.Exists(Path.Combine(AppPaths.MotionsDir, id + ".json")))
+                id = baseId + "-" + suffix++;
             string path = Path.Combine(AppPaths.MotionsDir, id + ".json");
             File.Copy(source, path, false);
             return id;

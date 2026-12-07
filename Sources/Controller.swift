@@ -338,7 +338,7 @@ final class DanceController: NSObject {
     /// 命令行给了 --audio 时改播那个本地文件（自测用）。
     private func startAudio() {
         analyzer.reset()
-        let pairedAudio = mode == .figure ? MotionLibrary.audioURL(for: selectedMotionID) : nil
+        let pairedAudio = MotionLibrary.audioURL(for: selectedAudioID)
         let fileURL = audioURL ?? pairedAudio
         if fileURL == nil && useSystemAudio {
             audioState = .connecting
@@ -405,7 +405,7 @@ final class DanceController: NSObject {
     }
 
     private func refreshLabels() {
-        stageWC?.layers.setLabelsVisible(showLabels, hiddenIndex: mode == .figure && motionHasBall ? choreo.ballIndex : nil)
+        stageWC?.layers.setLabelsVisible(showLabels, hiddenIndex: showsBasketballControls && motionHasBall ? choreo.ballIndex : nil)
     }
 
     /// 可以当篮球的图标名字（给控制窗口的下拉菜单用）。
@@ -451,22 +451,67 @@ final class DanceController: NSObject {
         onChange?()
     }
 
-    var motionIDs: [String] { MotionLibrary.ids }
-    var motionHasBall: Bool { choreo.clip?.hasBall ?? true }
-    var selectedAudioName: String { MotionLibrary.audioURL(for: selectedMotionID)?.lastPathComponent ?? T("未设置", "Not set") }
-
-    func selectMotion(_ id: String) {
-        guard MotionLibrary.ids.contains(id), id != selectedMotionID else { return }
-        selectedMotionID = id
-        UserDefaults.standard.set(id, forKey: "selectedMotionID")
-        choreo.clip = MotionClip.loadDefault(id: id) ?? MotionClip.loadDefault()
-        refreshLabels()
-        if isActive {
-            choreo.setMode(mode, beat: clock.beat, current: lastPoses)
-            beginTransition(from: lastPoses, dur: 0.7, stagger: 0.25)
-            restartAudio()
+    var actionIDs: [String] {
+        ["builtin:snake", MotionLibrary.builtinID, "builtin:groove", "builtin:free"] + MotionLibrary.ids.filter { $0 != MotionLibrary.builtinID }.map { "file:\($0)" }
+    }
+    var selectedActionID: String {
+        switch mode {
+        case .snake: return "builtin:snake"
+        case .groove: return "builtin:groove"
+        case .free: return "builtin:free"
+        case .figure: return selectedMotionID == MotionLibrary.builtinID ? selectedMotionID : "file:\(selectedMotionID)"
         }
-        onChange?()
+    }
+    func actionTitle(_ id: String) -> String {
+        switch id {
+        case "builtin:snake": return T("列队", "Line")
+        case MotionLibrary.builtinID: return T("打篮球", "Basketball")
+        case "builtin:groove": return T("律动", "Groove")
+        case "builtin:free": return T("自由", "Free")
+        default: return String(id.dropFirst("file:".count))
+        }
+    }
+    var showsBasketballControls: Bool { mode == .figure && selectedMotionID == MotionLibrary.builtinID }
+    private var selectedAudioID: String {
+        switch selectedActionID {
+        case "builtin:snake": return "action-snake"
+        case "builtin:groove": return "action-groove"
+        case "builtin:free": return "action-free"
+        default: return selectedMotionID
+        }
+    }
+    var motionHasBall: Bool { choreo.clip?.hasBall ?? true }
+    var selectedAudioURL: URL? { MotionLibrary.audioURL(for: selectedAudioID) }
+    var selectedAudioName: String { selectedAudioURL?.lastPathComponent ?? T("未设置", "Not set") }
+
+    func selectAction(_ id: String) {
+        guard actionIDs.contains(id) else { return }
+        guard selectedActionID != id else { return }
+        switch id {
+        case "builtin:snake": mode = .snake
+        case "builtin:groove": mode = .groove
+        case "builtin:free": mode = .free
+        default:
+            let motionID = id == MotionLibrary.builtinID ? id : String(id.dropFirst("file:".count))
+            if selectedMotionID != motionID {
+                selectedMotionID = motionID
+                UserDefaults.standard.set(motionID, forKey: "selectedMotionID")
+                choreo.clip = MotionClip.loadDefault(id: motionID) ?? MotionClip.loadDefault()
+                if mode == .figure {
+                    refreshLabels()
+                    if isActive {
+                        choreo.setMode(mode, beat: clock.beat, current: lastPoses)
+                        beginTransition(from: lastPoses, dur: 0.7, stagger: 0.25)
+                        restartAudio()
+                    }
+                    onChange?()
+                } else {
+                    mode = .figure
+                }
+            } else {
+                mode = .figure
+            }
+        }
     }
 
     func setMuteMusic(_ muted: Bool) {
@@ -477,12 +522,12 @@ final class DanceController: NSObject {
     func importMotion(from source: URL) throws -> String {
         guard MotionClip(url: source) != nil else { throw NSError(domain: "DanceDesktop", code: 1, userInfo: [NSLocalizedDescriptionKey: T("动作 JSON 无效或帧数不足", "Invalid motion JSON or too few frames")]) }
         let id = try MotionLibrary.importClip(source)
-        selectMotion(id)
+        selectAction("file:\(id)")
         return id
     }
 
     func importMotionAudio(from source: URL) throws {
-        try MotionLibrary.importAudio(source, for: selectedMotionID)
+        try MotionLibrary.importAudio(source, for: selectedAudioID)
         if isActive { restartAudio() }
         onChange?()
     }

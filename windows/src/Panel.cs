@@ -19,8 +19,7 @@ namespace DesktopDance
         readonly Button startBtn = new Button();
         readonly Button pauseBtn = new Button();
         readonly Button restoreBtn = new Button();
-        readonly ComboBox modeBox = new ComboBox();
-        readonly ComboBox motionBox = new ComboBox();
+        readonly ComboBox actionBox = new ComboBox();
         readonly Button addMotionBtn = new Button();
         readonly Button musicBtn = new Button();
         readonly CheckBox muteChk = new CheckBox();
@@ -40,8 +39,9 @@ namespace DesktopDance
         readonly TextBlock sysText = new TextBlock { TextWrapping = TextWrapping.Wrap };
         readonly TextBlock hideText = new TextBlock { TextWrapping = TextWrapping.Wrap };
         // 每一行左边的小标题（模式 / 舞台 / …）
-        readonly TextBlock capMode = Caption(), capMotion = Caption(), capBall = Caption(), capMusic = Caption(), capSpeed = Caption(),
+        readonly TextBlock capAction = Caption(), capBall = Caption(), capMusic = Caption(), capSpeed = Caption(),
                            capAmp = Caption(), capCount = Caption(), capLang = Caption();
+        FrameworkElement ballRow = null!;
         bool updating;
         bool hideUnsupported;
 
@@ -112,22 +112,17 @@ namespace DesktopDance
             pauseBtn.Click += (s, e) => c.TogglePause();
             restoreBtn.Click += (s, e) => c.Stop(true);
 
-            modeBox.Width = 110;
-            modeBox.Margin = new Thickness(0, 0, 10, 0);
-            modeBox.SelectionChanged += (s, e) =>
+            actionBox.Width = 165;
+            actionBox.Margin = new Thickness(0, 0, 10, 0);
+            actionBox.SelectionChanged += (s, e) =>
             {
                 if (updating) return;
-                int i = modeBox.SelectedIndex;
-                if (i >= 0 && i < DanceModes.All.Length) c.Mode = DanceModes.All[i];
-                Refresh();
-            };
-            motionBox.Width = 165;
-            motionBox.SelectionChanged += (s, e) =>
-            {
-                if (updating || motionBox.SelectedItem is not string id) return;
-                c.SelectedMotionId = id;
-                settings.SelectedMotionId = id;
-                settings.Save();
+                if (actionBox.SelectedItem is ComboBoxItem item && item.Tag is string id)
+                {
+                    c.SelectAction(id);
+                    settings.SelectedMotionId = c.SelectedMotionId;
+                    settings.Save();
+                }
                 Refresh();
             };
             addMotionBtn.Click += (s, e) => ImportMotion();
@@ -202,10 +197,11 @@ namespace DesktopDance
 
             var stack = new StackPanel { Margin = new Thickness(16, 14, 16, 14) };
             stack.Children.Add(Row(startBtn, pauseBtn, restoreBtn));
-            stack.Children.Add(Row(capMode, modeBox, autoChk));
-            stack.Children.Add(Row(capMotion, motionBox, addMotionBtn));
+            stack.Children.Add(Row(capAction, actionBox, addMotionBtn));
+            stack.Children.Add(Row(autoChk));
             stack.Children.Add(Row(capMusic, musicBtn, muteChk));
-            stack.Children.Add(Row(capBall, ballBox));
+            ballRow = Row(capBall, ballBox);
+            stack.Children.Add(ballRow);
             stack.Children.Add(sysChk);
             stack.Children.Add(SliderRow(capSpeed, speedSlider));
             stack.Children.Add(SliderRow(capAmp, ampSlider));
@@ -230,7 +226,7 @@ namespace DesktopDance
                 bool zh = L.Current == Lang.Zh;
                 // 英文的小标题更长（Language），窗口和小标题都放宽一点
                 Width = zh ? 340 : 360;
-                foreach (TextBlock cap in new[] { capMode, capBall, capSpeed, capAmp, capCount, capLang }) cap.Width = zh ? 38 : 62;
+                foreach (TextBlock cap in new[] { capAction, capBall, capSpeed, capAmp, capCount, capLang }) cap.Width = zh ? 38 : 62;
                 ballBox.Width = zh ? 250 : 236;
 
                 pauseBtn.Content = L.T("暂停", "Pause");
@@ -241,8 +237,7 @@ namespace DesktopDance
                 hideText.Text = L.T("截屏 / 录屏时隐藏本窗口", "Hide this window from screenshots / recordings");
                 hint.Text = L.T("Esc：立刻恢复桌面", "Press Esc to restore instantly");
 
-                capMode.Text = L.T("模式", "Mode");
-                capMotion.Text = L.T("动作", "Motion");
+                capAction.Text = L.T("动作", "Action");
                 capMusic.Text = L.T("配乐", "Music");
                 capBall.Text = L.T("篮球", "Ball");
                 capSpeed.Text = L.T("速度", "Speed");
@@ -256,17 +251,13 @@ namespace DesktopDance
                 hideChk.ToolTip = L.T("勾上后，本窗口不会出现在截图和录屏里（跳舞的图标不受影响）",
                                       "When ticked, this window is left out of screenshots and recordings (the dancing icons are not affected)");
 
-                // 模式名换一遍。updating 开着，所以这里的清空 / 重选不会被当成「用户换了模式」
-                modeBox.Items.Clear();
-                foreach (DanceMode m in DanceModes.All) modeBox.Items.Add(DanceModes.Title(m));
-                modeBox.SelectedIndex = Array.IndexOf(DanceModes.All, c.Mode);
-                motionBox.Items.Clear();
-                foreach (string id in c.MotionIds) motionBox.Items.Add(id);
-                motionBox.SelectedItem = c.SelectedMotionId;
-                motionBox.IsEnabled = c.Mode == DanceMode.Figure;
-                ballBox.IsEnabled = c.Mode == DanceMode.Figure && c.MotionHasBall;
+                actionBox.Items.Clear();
+                foreach (string id in c.ActionIds)
+                    actionBox.Items.Add(new ComboBoxItem { Content = c.ActionTitle(id), Tag = id });
+                actionBox.SelectedIndex = Array.IndexOf(new List<string>(c.ActionIds).ToArray(), c.SelectedActionId);
+                ballRow.Visibility = c.ShowsBasketballControls ? Visibility.Visible : Visibility.Collapsed;
+                ballBox.IsEnabled = c.MotionHasBall;
                 addMotionBtn.Content = L.T("添加动作", "Add motion");
-                addMotionBtn.IsEnabled = c.Mode == DanceMode.Figure;
                 musicBtn.Content = c.MotionMusicPath == null ? L.T("选择配乐", "Choose music") : c.MotionMusicName;
                 muteChk.Content = L.T("静音", "Mute");
                 muteChk.IsChecked = c.MuteMotionMusic;
@@ -307,7 +298,7 @@ namespace DesktopDance
         public TestHandles SelfTestHandles() => new TestHandles
         {
             Start = startBtn, Pause = pauseBtn, Restore = restoreBtn,
-            Mode = modeBox, Ball = ballBox, Language = langBox,
+            Mode = actionBox, Ball = ballBox, Language = langBox,
             Auto = autoChk, FollowMusic = sysChk, Names = labelChk, Hide = hideChk,
             Speed = speedSlider, Amp = ampSlider, Count = countSlider,
             CountLabel = countLabel, Status = status,
@@ -344,7 +335,10 @@ namespace DesktopDance
                 startBtn.IsEnabled = st == DanceState.Idle || st == DanceState.Paused;
                 pauseBtn.IsEnabled = st == DanceState.Running;
                 restoreBtn.IsEnabled = st != DanceState.Idle;
-                modeBox.SelectedIndex = Array.IndexOf(DanceModes.All, c.Mode);
+                actionBox.SelectedIndex = Array.IndexOf(new List<string>(c.ActionIds).ToArray(), c.SelectedActionId);
+                ballRow.Visibility = c.ShowsBasketballControls ? Visibility.Visible : Visibility.Collapsed;
+                ballBox.IsEnabled = c.MotionHasBall;
+                musicBtn.Content = c.MotionMusicPath == null ? L.T("选择配乐", "Choose music") : c.MotionMusicName;
                 autoChk.IsChecked = c.AutoSwitch;
                 labelChk.IsChecked = c.ShowLabels;
                 sysChk.IsChecked = c.UseSystemAudio;
@@ -367,7 +361,7 @@ namespace DesktopDance
                 using var stream = File.OpenRead(dialog.FileName);
                 if (MotionClip.TryParse(stream, dialog.FileName) == null) throw new InvalidDataException(L.T("动作 JSON 无效", "Invalid motion JSON"));
                 string id = MotionLibrary.ImportClip(dialog.FileName);
-                c.SelectedMotionId = id;
+                c.SelectAction("file:" + id);
                 settings.SelectedMotionId = id;
                 settings.Save();
                 Refresh();
@@ -381,8 +375,7 @@ namespace DesktopDance
             if (dialog.ShowDialog() != true) return;
             try
             {
-                MotionLibrary.ImportAudio(dialog.FileName, c.SelectedMotionId);
-                c.RefreshMotionAudio();
+                c.ImportMotionAudio(dialog.FileName);
                 Refresh();
             }
             catch (Exception ex) { MessageBox.Show(ex.Message, L.T("导入配乐失败", "Music import failed"), MessageBoxButton.OK, MessageBoxImage.Error); }

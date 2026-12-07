@@ -8,13 +8,13 @@ final class PanelController: NSObject, NSWindowDelegate {
     private let startBtn = NSButton(title: "开始蹦迪", target: nil, action: nil)
     private let pauseBtn = NSButton(title: "暂停", target: nil, action: nil)
     private let restoreBtn = NSButton(title: "恢复桌面", target: nil, action: nil)
-    private let modePop = NSPopUpButton()
-    private let motionPop = NSPopUpButton()
+    private let actionPop = NSPopUpButton()
     private let addMotionBtn = NSButton(title: "添加动作", target: nil, action: nil)
     private let audioBtn = NSButton(title: "选择配乐", target: nil, action: nil)
     private let muteChk = NSButton(checkboxWithTitle: "静音", target: nil, action: nil)
     private let autoChk = NSButton(checkboxWithTitle: "自动切换", target: nil, action: nil)
     private let ballPop = NSPopUpButton()
+    private var ballRow: NSStackView!
     private let speedSlider = NSSlider(value: 1, minValue: 0.5, maxValue: 2, target: nil, action: nil)
     private let ampSlider = NSSlider(value: 1, minValue: 0.3, maxValue: 2, target: nil, action: nil)
     private let countSlider = NSSlider(value: 48, minValue: 12, maxValue: 96, target: nil, action: nil)
@@ -78,16 +78,13 @@ final class PanelController: NSObject, NSWindowDelegate {
         langPop.target = self; langPop.action = #selector(onLanguage)
         langPop.controlSize = .small
         langPop.font = .systemFont(ofSize: 11)
-        modePop.removeAllItems()
 
         for (b, sel) in [(startBtn, #selector(onStart)), (pauseBtn, #selector(onPause)), (restoreBtn, #selector(onRestore))] {
             b.target = self; b.action = sel; b.bezelStyle = .rounded
         }
         startBtn.keyEquivalent = "\r"
 
-        for m in DanceMode.allCases { modePop.addItem(withTitle: m.title) }
-        modePop.target = self; modePop.action = #selector(onMode)
-        motionPop.target = self; motionPop.action = #selector(onMotion)
+        actionPop.target = self; actionPop.action = #selector(onAction)
         addMotionBtn.target = self; addMotionBtn.action = #selector(onAddMotion)
         audioBtn.target = self; audioBtn.action = #selector(onChooseAudio)
         muteChk.target = self; muteChk.action = #selector(onMute)
@@ -110,13 +107,14 @@ final class PanelController: NSObject, NSWindowDelegate {
         status.preferredMaxLayoutWidth = 298
         let hint = NSTextField(labelWithString: T("按 Esc 立刻恢复桌面", "Press Esc to restore instantly"))
         hint.font = .systemFont(ofSize: 11, weight: .medium)
+        ballRow = row([caption(T("篮球", "Ball")), ballPop])
 
         let stack = NSStackView(views: [
             row([startBtn, pauseBtn, restoreBtn]),
-            row([caption(T("模式", "Mode")), modePop, autoChk]),
-            row([caption(T("动作", "Motion")), motionPop, addMotionBtn]),
+            row([caption(T("动作", "Action")), actionPop, addMotionBtn]),
+            row([autoChk]),
             row([caption(T("配乐", "Music")), audioBtn, muteChk]),
-            row([caption(T("篮球", "Ball")), ballPop]),
+            ballRow,
             sysChk,
             row([caption(T("速度", "Speed")), speedSlider]),
             row([caption(T("幅度", "Size")), ampSlider]),
@@ -161,15 +159,14 @@ final class PanelController: NSObject, NSWindowDelegate {
         startBtn.isEnabled = st == .idle || st == .paused
         pauseBtn.isEnabled = st == .running
         restoreBtn.isEnabled = st != .idle
-        modePop.selectItem(at: c.mode.rawValue)
-        if motionPop.numberOfItems != c.motionIDs.count || motionPop.itemTitles != c.motionIDs {
-            motionPop.removeAllItems()
-            motionPop.addItems(withTitles: c.motionIDs)
+        let actionTitles = c.actionIDs.map { c.actionTitle($0) }
+        if actionPop.numberOfItems != actionTitles.count || actionPop.itemTitles != actionTitles {
+            actionPop.removeAllItems()
+            actionPop.addItems(withTitles: actionTitles)
         }
-        motionPop.selectItem(withTitle: c.selectedMotionID)
-        motionPop.isEnabled = c.mode == .figure
-        addMotionBtn.isEnabled = c.mode == .figure
-        ballPop.isEnabled = c.mode == .figure && c.motionHasBall
+        if let index = c.actionIDs.firstIndex(of: c.selectedActionID) { actionPop.selectItem(at: index) }
+        ballRow.isHidden = !c.showsBasketballControls
+        ballPop.isEnabled = c.motionHasBall
         audioBtn.title = c.selectedAudioName == T("未设置", "Not set") ? T("选择配乐", "Choose music") : c.selectedAudioName
         muteChk.state = c.muteMusic ? .on : .off
         autoChk.state = c.autoSwitch ? .on : .off
@@ -234,9 +231,12 @@ final class PanelController: NSObject, NSWindowDelegate {
     @objc private func onStart() { c.start() }
     @objc private func onPause() { c.togglePause() }
     @objc private func onRestore() { c.stop(animated: true) }
-    @objc private func onMode() { if let m = DanceMode(rawValue: modePop.indexOfSelectedItem) { c.mode = m }; refresh() }
-
-    @objc private func onMotion() { c.selectMotion(motionPop.titleOfSelectedItem ?? MotionLibrary.builtinID); refresh() }
+    @objc private func onAction() {
+        let ids = c.actionIDs
+        let index = actionPop.indexOfSelectedItem
+        if ids.indices.contains(index) { c.selectAction(ids[index]) }
+        refresh()
+    }
 
     @objc private func onAddMotion() {
         let p = NSOpenPanel()

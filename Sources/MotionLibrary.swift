@@ -32,7 +32,7 @@ enum MotionLibrary {
         let base = source.deletingPathExtension().lastPathComponent
         var id = base
         var suffix = 2
-        while FileManager.default.fileExists(atPath: AppPaths.motionsDir.appendingPathComponent("\(id).json").path) {
+        while id.caseInsensitiveCompare(builtinID) == .orderedSame || FileManager.default.fileExists(atPath: AppPaths.motionsDir.appendingPathComponent("\(id).json").path) {
             id = "\(base)-\(suffix)"
             suffix += 1
         }
