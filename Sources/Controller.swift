@@ -452,7 +452,11 @@ final class DanceController: NSObject {
     }
 
     var actionIDs: [String] {
-        ["builtin:snake", MotionLibrary.builtinID, "builtin:groove", "builtin:free"] + MotionLibrary.ids.filter { $0 != MotionLibrary.builtinID }.map { "file:\($0)" }
+        (["builtin:snake", MotionLibrary.builtinID, "builtin:groove", "builtin:free"] + MotionLibrary.ids.filter { $0 != MotionLibrary.builtinID }.map { "file:\($0)" })
+            .sorted {
+                let comparison = actionTitle($0).localizedCaseInsensitiveCompare(actionTitle($1))
+                return comparison == .orderedSame ? $0 < $1 : comparison == .orderedAscending
+            }
     }
     var selectedActionID: String {
         switch mode {

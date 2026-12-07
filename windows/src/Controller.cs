@@ -105,7 +105,9 @@ namespace DesktopDance
         }
         public IReadOnlyList<string> MotionIds => MotionLibrary.Ids;
         public IReadOnlyList<string> ActionIds => new[] { "builtin:snake", MotionLibrary.BuiltinId, "builtin:groove", "builtin:free" }
-            .Concat(MotionLibrary.Ids.Where(id => id != MotionLibrary.BuiltinId).Select(id => "file:" + id)).ToArray();
+            .Concat(MotionLibrary.Ids.Where(id => id != MotionLibrary.BuiltinId).Select(id => "file:" + id))
+            .OrderBy(id => ActionTitle(id), StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(id => id, StringComparer.Ordinal).ToArray();
         public string SelectedActionId => mode switch
         {
             DanceMode.Snake => "builtin:snake",

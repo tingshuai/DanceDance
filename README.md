@@ -115,7 +115,7 @@ More detail follows, for people who want to know what every control does or want
 | Control | What it does |
 | --- | --- |
 | Start / Pause / Restore | Start, pause, or send the icons back and remove the stage |
-| Action | Kunmen Form 1, Line, Groove, and Free are built in; **Add motion** imports a JSON action named after its file |
+| Action | Actions are listed alphabetically. Kunmen Form 1, Line, Groove, and Free are built in; **Add motion** imports a JSON action named after its file |
 | Auto switch | Cycles through built-in actions |
 | Ball | Only shown for Kunmen Form 1; choose which icon is the ball. Defaults to the first app icon |
 | Follow the music playing on this Mac (Windows: …on this PC) | On by default; when off or silent, it dances to a built-in 120 BPM beat |
