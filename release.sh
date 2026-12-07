@@ -5,10 +5,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-ARCHS="arm64 x86_64" ./build.sh
+ARCHS="arm64 x86_64" bash ./build.sh
 mkdir -p dist
 rm -f dist/DanceIcon-mac.zip
 # ditto 会保留签名和扩展属性；用普通 zip 压出来的包解压后签名可能失效
 ditto -c -k --keepParent build/DanceIcon.app dist/DanceIcon-mac.zip
 shasum -a 256 dist/DanceIcon-mac.zip
 echo "打包完成：dist/DanceIcon-mac.zip"
+
