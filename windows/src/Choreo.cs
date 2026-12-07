@@ -68,6 +68,7 @@ namespace DesktopDance
         public Vec[] Homes = Array.Empty<Vec>();    // 每个图标的原位
         public bool GrooveUsesHomes = true;         // 律动模式：全屏时在原位跳，竖屏时排进舞台
         public int BallIndex;                       // 打篮球模式里哪个图标当篮球
+        public bool UseClipBall = true;             // 导入动作的球轨迹只用于坤门第一式
         public double GridW = 76, GridH = 100;      // 桌面网格一格多大（律动模式用它分奇偶格）
         public DanceMode Mode { get; private set; } = DanceMode.Snake;
 
@@ -446,7 +447,7 @@ namespace DesktopDance
             const double headR = 0.085;
             double th = sk.Lean;
             Vec head = sk.Head, neck = sk.Neck, hip = sk.Hip, ball = sk.Ball;
-            bool hasProp = clip?.HasBall ?? true;
+            bool hasProp = clip == null || (UseClipBall && clip.HasBall);
             int propCount = hasProp ? 1 : 0;
             double[] weights = { 2 * Math.PI * headR, 0.30, 0.40, 0.40, 0.43, 0.43 };
             int[] counts = Allocate(Math.Max(n - propCount, 1), weights);

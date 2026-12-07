@@ -88,6 +88,7 @@ namespace DesktopDance
                 if (string.IsNullOrWhiteSpace(value) || selectedMotionId == value) return;
                 selectedMotionId = value;
                 choreo.Clip = MotionClip.LoadDefault(value) ?? MotionClip.LoadEmbedded();
+                choreo.UseClipBall = value == MotionLibrary.BuiltinId;
                 RefreshLabels();
                 if (IsActive)
                 {

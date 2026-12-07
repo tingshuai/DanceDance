@@ -201,7 +201,7 @@ To use another video (a different dance, or yourself):
 
 If the data file is missing, a simple hand-written routine (`proceduralSkeleton()`) is used instead.
 
-Use the control panel's **Action** picker to select a built-in or imported action. **Add motion** imports a JSON file whose basename becomes the action name. **Choose music** pairs an MP3/WAV track with the selected action; on Windows, it can also play audio from MP4, M4V, MOV, WMV, AVI, or MKV videos without showing the video picture. Files are copied under the app's `Motions` data folder. Video support depends on Windows media decoders. **Mute** is off by default. Imported moves without a tracked ball use all icons for the body.
+Use the control panel's **Action** picker to select a built-in or imported action. **Add motion** imports a JSON file whose basename becomes the action name. **Choose music** pairs an MP3/WAV track with the selected action; on Windows, it can also play audio from MP4, M4V, MOV, WMV, AVI, or MKV videos without showing the video picture. Files are copied under the app's `Motions` data folder. Video support depends on Windows media decoders. **Mute** is off by default. Basketball is only used by Kunmen Form 1; imported actions use all icons for the body.
 
 Windows users can create compatible JSON files with the separate local tool at [tools/windows-motion-extractor](tools/windows-motion-extractor). It uses MediaPipe and OpenCV, keeps the video local, and does not add the pose model or Python runtime to the DanceDesktop app. Setup and usage are in its [README](tools/windows-motion-extractor/README.md).
 
