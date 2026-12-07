@@ -504,6 +504,7 @@ namespace DesktopDance
             prepareToken++;
             if (ticking) { CompositionTarget.Rendering -= OnRendering; ticking = false; }
             StopAudio();
+            TaskbarVisibility.Restore();
             reloadTimer?.Stop();
             reloadForced = false;
             reloading = false;

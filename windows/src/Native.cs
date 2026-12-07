@@ -48,6 +48,7 @@ namespace DesktopDance
         public const long WS_EX_TOOLWINDOW = 0x00000080L;
         public const long WS_EX_NOACTIVATE = 0x08000000L;
         public static readonly IntPtr HWND_BOTTOM = new IntPtr(1);
+        public const int SW_HIDE = 0, SW_SHOW = 5;
         public const uint SWP_NOSIZE = 0x0001, SWP_NOMOVE = 0x0002, SWP_NOZORDER = 0x0004, SWP_NOACTIVATE = 0x0010;
         public const int WM_WINDOWPOSCHANGING = 0x0046, WM_MOUSEACTIVATE = 0x0021, WM_HOTKEY = 0x0312, WM_APP = 0x8000;
         public const int MA_NOACTIVATE = 3;
@@ -79,6 +80,9 @@ namespace DesktopDance
 
         [DllImport("user32.dll", SetLastError = true)]
         public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+
+        [DllImport("user32.dll")]
+        public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
         [DllImport("gdi32.dll", SetLastError = true)]
         public static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
@@ -154,6 +158,37 @@ namespace DesktopDance
 
         [DllImport("shell32.dll")]
         public static extern int SHGetNameFromIDList(IntPtr pidl, uint sigdnName, out IntPtr ppszName);
+    }
+
+    /// <summary>蹦迪时暂时隐藏主任务栏，并在暂停/恢复时还原启动前的可见状态。</summary>
+    internal static class TaskbarVisibility
+    {
+        static bool? wasVisible;
+
+        public static void SetHidden(bool hidden)
+        {
+            IntPtr taskbar = Native.FindWindow("Shell_TrayWnd", null);
+            if (hidden)
+            {
+                if (!wasVisible.HasValue)
+                    wasVisible = taskbar != IntPtr.Zero && Native.IsWindowVisible(taskbar);
+                if (taskbar != IntPtr.Zero && wasVisible.Value)
+                {
+                    Native.ShowWindow(taskbar, Native.SW_HIDE);
+                    Log.Write("已隐藏 Windows 任务栏");
+                }
+                return;
+            }
+
+            if (wasVisible.HasValue && taskbar != IntPtr.Zero && wasVisible.Value)
+            {
+                Native.ShowWindow(taskbar, Native.SW_SHOW);
+                Log.Write("已恢复 Windows 任务栏");
+            }
+            wasVisible = null;
+        }
+
+        public static void Restore() => SetHidden(false);
     }
 
     // ================= COM 接口 =================

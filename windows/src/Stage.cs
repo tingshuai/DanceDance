@@ -275,6 +275,7 @@ namespace DesktopDance
         /// <summary>跳舞时舞台盖住任务栏；暂停时裁掉工作区之外的任务栏区域。</summary>
         public void SetTaskbarVisible(bool visible)
         {
+            TaskbarVisibility.SetHidden(!visible);
             int left = visible ? Math.Clamp(screen.WorkX - screen.MonX, 0, screen.MonW) : 0;
             int top = visible ? Math.Clamp(screen.WorkY - screen.MonY, 0, screen.MonH) : 0;
             int right = visible ? Math.Clamp(left + screen.WorkW, left, screen.MonW) : screen.MonW;
