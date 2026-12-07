@@ -137,7 +137,7 @@ namespace DesktopDance
         public bool ShowsBasketballControls => mode == DanceMode.Figure && selectedMotionId == MotionLibrary.BuiltinId;
         public void RefreshMotionAudio() { if (IsActive) RestartAudio(); Changed?.Invoke(); }
         public void ImportMotionAudio(string source) { MotionLibrary.ImportAudio(source, SelectedAudioId); RefreshMotionAudio(); }
-        public void ReconcileStageLayer() { if (IsActive) stage?.ReconcileLayer(); }
+        public void ReconcileStageLayer() { stage?.ReconcileLayer(State != DanceState.Running); }
 
         public void SelectAction(string id)
         {
@@ -228,7 +228,12 @@ namespace DesktopDance
         public Pose[] CurrentPoses => lastPoses;
         public int GuestCount => Math.Max(0, items.Count - DesktopCount);
 
-        void SetState(DanceState s) { State = s; Changed?.Invoke(); }
+        void SetState(DanceState s)
+        {
+            State = s;
+            stage?.SetTaskbarVisible(s != DanceState.Running);
+            Changed?.Invoke();
+        }
 
         // ================= 开始 =================
 
@@ -479,6 +484,7 @@ namespace DesktopDance
             {
                 StopAudio();
                 State = DanceState.Stopping;
+                stage?.SetTaskbarVisible(true);
                 BeginTransition(lastPoses, 0.45, 0.1);
                 Changed?.Invoke();
             }

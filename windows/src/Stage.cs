@@ -263,7 +263,7 @@ namespace DesktopDance
             hwnd = helper.EnsureHandle();
             long ex = Native.GetWindowLongPtr(hwnd, Native.GWL_EXSTYLE).ToInt64();
             Native.SetWindowLongPtr(hwnd, Native.GWL_EXSTYLE, new IntPtr(ex | Native.WS_EX_NOACTIVATE | Native.WS_EX_TOOLWINDOW));
-            ClipToWorkArea();
+            SetTaskbarVisible(false);
             HwndSource? src = HwndSource.FromHwnd(hwnd);
             src?.AddHook(WndProc);
             ToBottom();
@@ -272,38 +272,38 @@ namespace DesktopDance
             CheckLayer();
         }
 
-        /// <summary>舞台仍覆盖整块显示器，但把任务栏占用的区域从窗口形状中裁掉，避免层级变化时挡住任务栏。</summary>
-        void ClipToWorkArea()
+        /// <summary>跳舞时舞台盖住任务栏；暂停时裁掉工作区之外的任务栏区域。</summary>
+        public void SetTaskbarVisible(bool visible)
         {
-            int left = Math.Clamp(screen.WorkX - screen.MonX, 0, screen.MonW);
-            int top = Math.Clamp(screen.WorkY - screen.MonY, 0, screen.MonH);
-            int right = Math.Clamp(left + screen.WorkW, left, screen.MonW);
-            int bottom = Math.Clamp(top + screen.WorkH, top, screen.MonH);
+            int left = visible ? Math.Clamp(screen.WorkX - screen.MonX, 0, screen.MonW) : 0;
+            int top = visible ? Math.Clamp(screen.WorkY - screen.MonY, 0, screen.MonH) : 0;
+            int right = visible ? Math.Clamp(left + screen.WorkW, left, screen.MonW) : screen.MonW;
+            int bottom = visible ? Math.Clamp(top + screen.WorkH, top, screen.MonH) : screen.MonH;
             IntPtr region = Native.CreateRectRgn(left, top, right, bottom);
             if (region == IntPtr.Zero)
             {
-                Log.Write("无法创建舞台可见区域，继续使用完整显示器范围：" + Marshal.GetLastWin32Error());
+                Log.Write("无法创建舞台区域，保持现有任务栏状态：" + Marshal.GetLastWin32Error());
                 return;
             }
             if (Native.SetWindowRgn(hwnd, region, true) == 0)
             {
                 Native.DeleteObject(region);
-                Log.Write("无法让出任务栏区域，继续使用完整显示器范围：" + Marshal.GetLastWin32Error());
+                Log.Write("无法更新任务栏显示区域：" + Marshal.GetLastWin32Error());
                 return;
             }
-            Log.Write("舞台窗口让出任务栏区域：" + left + "," + top + " 到 " + right + "," + bottom);
+            Log.Write(visible ? "舞台让出任务栏区域" : "舞台覆盖任务栏区域");
         }
 
-        public void ReconcileLayer()
+        public void ReconcileLayer(bool taskbarVisible)
         {
-            // 控制窗从最小化恢复时，Explorer 可能已经重排了任务栏和桌面窗口。
-            // 重新读取工作区并应用裁剪，再把舞台放回桌面图标上方。
+            // 控制窗从最小化恢复时，Explorer 可能已经重排任务栏和桌面窗口。
+            // 重新读取工作区，按当前播放状态设置任务栏区域，再校正舞台层级。
             ScreenInfo current = ScreenInfo.Read();
             screen.WorkX = current.WorkX;
             screen.WorkY = current.WorkY;
             screen.WorkW = current.WorkW;
             screen.WorkH = current.WorkH;
-            ClipToWorkArea();
+            SetTaskbarVisible(taskbarVisible);
             ToBottom();
             CheckLayer();
         }
