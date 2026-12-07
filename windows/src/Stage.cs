@@ -224,7 +224,7 @@ namespace DesktopDance
     {
         public StageHost Host { get; }
         public event Action? Clicked;
-        readonly ScreenInfo screen;
+        ScreenInfo screen;
         IntPtr hwnd;
         bool pinnedAboveDesktop;      // 退路生效后，不再把自己往最底下按
 
@@ -292,6 +292,20 @@ namespace DesktopDance
                 return;
             }
             Log.Write("舞台窗口让出任务栏区域：" + left + "," + top + " 到 " + right + "," + bottom);
+        }
+
+        public void ReconcileLayer()
+        {
+            // 控制窗从最小化恢复时，Explorer 可能已经重排了任务栏和桌面窗口。
+            // 重新读取工作区并应用裁剪，再把舞台放回桌面图标上方。
+            ScreenInfo current = ScreenInfo.Read();
+            screen.WorkX = current.WorkX;
+            screen.WorkY = current.WorkY;
+            screen.WorkW = current.WorkW;
+            screen.WorkH = current.WorkH;
+            ClipToWorkArea();
+            ToBottom();
+            CheckLayer();
         }
 
         void ToBottom()

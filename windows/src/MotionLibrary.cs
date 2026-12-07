@@ -9,6 +9,8 @@ namespace DesktopDance
     public static class MotionLibrary
     {
         public const string BuiltinId = "坤门第一式";
+        const string RenamedLegacyId = "坤门2";
+        const string RenamedId = "坤门第二式";
         static readonly string[] AudioExtensions = { ".mp3", ".wav" };
         static readonly string[] VideoExtensions = { ".mp4", ".m4v", ".mov", ".wmv", ".avi", ".mkv" };
         static readonly string[] MediaExtensions = AudioExtensions.Concat(VideoExtensions).ToArray();
@@ -25,6 +27,14 @@ namespace DesktopDance
                 }
                 catch { return new[] { BuiltinId }; }
             }
+        }
+
+        public static string DisplayName(string id)
+        {
+            bool hasLegacy = Ids.Contains(RenamedLegacyId, StringComparer.OrdinalIgnoreCase);
+            if (id == RenamedLegacyId) return RenamedId;
+            if (id == RenamedId && hasLegacy) return RenamedId + "（另一份）";
+            return id;
         }
 
         public static string? ClipPath(string id)

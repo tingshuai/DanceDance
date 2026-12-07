@@ -122,7 +122,7 @@ namespace DesktopDance
             MotionLibrary.BuiltinId => MotionLibrary.BuiltinId,
             "builtin:groove" => L.T("律动", "Groove"),
             "builtin:free" => L.T("自由", "Free"),
-            _ => id.Substring("file:".Length),
+            _ => MotionLibrary.DisplayName(id.Substring("file:".Length)),
         };
         string SelectedAudioId => SelectedActionId switch
         {
@@ -137,6 +137,7 @@ namespace DesktopDance
         public bool ShowsBasketballControls => mode == DanceMode.Figure && selectedMotionId == MotionLibrary.BuiltinId;
         public void RefreshMotionAudio() { if (IsActive) RestartAudio(); Changed?.Invoke(); }
         public void ImportMotionAudio(string source) { MotionLibrary.ImportAudio(source, SelectedAudioId); RefreshMotionAudio(); }
+        public void ReconcileStageLayer() { if (IsActive) stage?.ReconcileLayer(); }
 
         public void SelectAction(string id)
         {

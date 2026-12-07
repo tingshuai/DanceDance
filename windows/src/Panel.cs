@@ -61,6 +61,16 @@ namespace DesktopDance
             Build();
             ApplyLanguage();
             Loaded += (s, e) => { PlaceBottomLeft(); ApplyCaptureVisibility(); };
+            StateChanged += (s, e) =>
+            {
+                if (WindowState != WindowState.Normal) return;
+                Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
+                {
+                    if (WindowState != WindowState.Normal) return;
+                    PlaceBottomLeft();
+                    c.ReconcileStageLayer();
+                }));
+            };
             Closed += (s, e) =>
             {
                 Log.Write("控制窗口被关闭，恢复桌面并退出");
