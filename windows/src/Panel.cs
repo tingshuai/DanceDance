@@ -49,7 +49,7 @@ namespace DesktopDance
         {
             c = controller;
             this.settings = settings;
-            Title = "DanceDesktop";
+            Title = "DanceIcon";
             Width = 340;
             SizeToContent = SizeToContent.Height;
             ResizeMode = ResizeMode.CanMinimize;

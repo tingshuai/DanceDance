@@ -1,6 +1,6 @@
 **English** | [中文](README.zh-CN.md)
 
-# DanceDesktop
+# DanceIcon
 
 **The icons on your desktop get up and play basketball.**
 
@@ -17,17 +17,18 @@ Click **Start** and your files and app icons assemble into a little figure that 
 
 ## Download
 
-<a href="https://github.com/jiafufang63-cpu/DesktopDance/releases/download/mac-v1.0/DesktopDance-mac.zip"><img src="docs/download-mac-en.svg" width="260" alt="Download for Mac"></a>
+<a href="https://github.com/tingshuai/DanceIcon/releases"><img src="docs/download-mac-en.svg" width="260" alt="Download for Mac"></a>
 &nbsp;&nbsp;
-<a href="https://github.com/jiafufang63-cpu/DesktopDance/releases/download/win-v1.0/DesktopDance-win.exe"><img src="docs/download-win-en.svg" width="260" alt="Download for Windows"></a>
+<a href="https://github.com/tingshuai/DanceIcon/releases"><img src="docs/download-win-en.svg" width="260" alt="Download for Windows"></a>
 
-Click a button and the download starts. No sign-up, no login.
+Prebuilt downloads will be listed on the Releases page. No sign-up or login is needed.
 
-The linked v1.0 downloads and their screenshots still use the previous app name; new builds from this source are branded **DanceDesktop**.
+New builds from this source are branded **DanceIcon**.
+Some screenshots and legacy assets may still show the previous name, DanceDesktop.
 
 - **Not sure which computer you have?** An Apple logo in the top-left corner of the screen means Mac; a four-square logo at the bottom of the screen means Windows.
 - **Mac** needs macOS 14.2 or later. To check: click the Apple logo in the top-left corner → "About This Mac".
-- **Windows** needs 64-bit Windows 10 or Windows 11. It has been tested by hand on a Windows 10 laptop, and every build is run automatically (start, every control, restore) on a machine of the Windows 11 generation. It has not been tried by hand on a Windows 11 PC yet, so if you hit a problem please [tell me here](https://github.com/jiafufang63-cpu/DesktopDance/issues/new) (needs a free GitHub account).
+- **Windows** needs 64-bit Windows 10 or Windows 11. It has been tested by hand on a Windows 10 laptop, and every build is run automatically (start, every control, restore) on a machine of the Windows 11 generation. It has not been tried by hand on a Windows 11 PC yet, so if you hit a problem please [tell me here](https://github.com/tingshuai/DanceIcon/issues/new) (needs a free GitHub account).
 
 The app's own window is available in English and Chinese on both Mac and Windows. It follows your system language the first time; you can switch at the bottom of the window (**Language**).
 
@@ -35,21 +36,21 @@ The screenshots of system messages below were captured on Chinese-language syste
 
 ## Mac: how to open it (a few extra clicks, first time only)
 
-**Step 1: Unzip.** When the download finishes, open your Downloads folder, find `DesktopDance-mac.zip` and double-click it. A new item called `DanceDesktop` (a colourful little figure) appears next to it. (If you downloaded with Safari, it is usually unzipped already: `DanceDesktop` is sitting in Downloads, so go straight to step 2.)
+**Step 1: Unzip.** When the download finishes, open your Downloads folder, find `DanceIcon-mac.zip` and double-click it. A new item called `DanceIcon` (a colourful little figure) appears next to it. (If you downloaded with Safari, it is usually unzipped already: `DanceIcon` is sitting in Downloads, so go straight to step 2.)
 
-**Step 2: Double-click `DanceDesktop`.** You will see the message below. This is normal: Apple shows it for every free app whose author has not paid Apple for a certificate, and it does not mean anything is wrong. Click **Done**. (Do not click "Move to Trash".)
+**Step 2: Double-click `DanceIcon`.** You will see the message below. This is normal: Apple shows it for every free app whose author has not paid Apple for a certificate, and it does not mean anything is wrong. Click **Done**. (Do not click "Move to Trash".)
 
-<img src="docs/open-1-en.png" width="300" alt="Message: DanceDesktop was not opened. Click Done, the left button">
+<img src="docs/open-1-en.png" width="300" alt="Message: DanceIcon was not opened. Click Done, the left button">
 
-**Step 3: Tell your Mac you want to open it.** Click the Apple logo in the top-left corner → **System Settings** → **Privacy & Security** on the left → scroll all the way down on the right to "Security". There is a line saying DanceDesktop was blocked; click **Open Anyway** next to it.
+**Step 3: Tell your Mac you want to open it.** Click the Apple logo in the top-left corner → **System Settings** → **Privacy & Security** on the left → scroll all the way down on the right to "Security". There is a line saying DanceIcon was blocked; click **Open Anyway** next to it.
 
 <img src="docs/open-2-en.png" width="620" alt="The Open Anyway button in System Settings">
 
 **Step 4: Confirm.** Another window appears; click **Open Anyway**, then type your Mac's password (or use Touch ID).
 
-Done. From now on, just double-click `DanceDesktop`; you will not need these steps again.
+Done. From now on, just double-click `DanceIcon`; you will not need these steps again.
 
-> Cannot find "Open Anyway"? Go back, double-click `DanceDesktop` once more, click Done, and then look in Privacy & Security straight away. The button only appears right after the app has been blocked.
+> Cannot find "Open Anyway"? Go back, double-click `DanceIcon` once more, click Done, and then look in Privacy & Security straight away. The button only appears right after the app has been blocked.
 
 ## Windows: how to open it (a few extra clicks, first time only)
 
@@ -62,7 +63,7 @@ You need 64-bit Windows 10 or Windows 11.
 
 If no such message appears, go straight to step 2.
 
-**Step 2: Find the downloaded file.** Click the yellow folder icon in the taskbar at the bottom of the screen, then click **Downloads** on the left of the window that opens. You will see `DesktopDance-win.exe` (on some computers the name is shown as just `DesktopDance-win`; it is the same file).
+**Step 2: Find the downloaded file.** Click the yellow folder icon in the taskbar at the bottom of the screen, then click **Downloads** on the left of the window that opens. You will see `DanceIcon.exe` (on some computers the name is shown as just `DanceIcon`; it is the same file).
 
 **Step 3: Double-click it.** A large window (dark grey or blue) says "Windows protected your PC". This is normal too, for the same reason as in step 1. At first the window only seems to have a "Don't run" button; do not click that. Click the small **More info** link under the text, and a **Run anyway** button appears at the bottom of the window. Click it.
 
@@ -74,13 +75,13 @@ On some computers you get the "Open File - Security Warning" window below instea
 
 <img src="docs/open-win-warning-en.png" width="420" alt="The Open File - Security Warning window; click Run">
 
-**Step 4: Wait a few seconds.** The first start takes a few seconds, then a small window titled `DanceDesktop` appears in the **bottom-left** corner of the screen. Once you see it, it worked.
+**Step 4: Wait a few seconds.** The first start takes a few seconds, then a small window titled `DanceIcon` appears in the **bottom-left** corner of the screen. Once you see it, it worked.
 
-<img src="docs/open-win-panel-en.png" width="300" alt="The small DanceDesktop window that appears in the bottom-left corner">
+<img src="docs/open-win-panel-en.png" width="300" alt="The small DanceIcon window that appears in the bottom-left corner">
 
 Done. From now on, just double-click the file; this prompt normally does not come back. Nothing is installed; you can move the file somewhere else (for example onto your desktop); and if you no longer want it, just delete the file.
 
-> Nothing appeared after double-clicking? Wait ten seconds, then check the taskbar at the bottom of the screen for `DanceDesktop`. Some antivirus programs block new unsigned apps; if yours shows a message, choose "Allow". If it still does not work, please [tell me here](https://github.com/jiafufang63-cpu/DesktopDance/issues/new).
+> Nothing appeared after double-clicking? Wait ten seconds, then check the taskbar at the bottom of the screen for `DanceIcon`. Some antivirus programs block new unsigned apps; if yours shows a message, choose "Allow". If it still does not work, please [tell me here](https://github.com/tingshuai/DanceIcon/issues/new).
 
 ## How to play
 
@@ -101,10 +102,10 @@ Yes. When there are too few icons, it borrows the icons of apps installed on you
 Click **Restore** in the small window. If that fails too, close the small window; the desktop is restored at once.
 
 **Music is playing but it does not follow.**
-Check that **Follow the music playing on this Mac** (on Windows: **…on this PC**) is ticked in the small window. On Mac, if it keeps saying no sound is heard: System Settings → Privacy & Security → Screen & System Audio Recording → scroll to "System Audio Recording Only" at the bottom and turn on DanceDesktop.
+Check that **Follow the music playing on this Mac** (on Windows: **…on this PC**) is ticked in the small window. On Mac, if it keeps saying no sound is heard: System Settings → Privacy & Security → Screen & System Audio Recording → scroll to "System Audio Recording Only" at the bottom and turn on DanceIcon.
 
 **How do I remove it?**
-Mac: drag `DanceDesktop` to the Trash. Windows: delete `DesktopDance-win.exe`. It installs nothing else on your computer; it leaves only a tiny settings-and-log folder, and [PRIVACY.md](PRIVACY.md) says where.
+Mac: drag `DanceIcon` to the Trash. Windows: delete `DanceIcon.exe`. It installs nothing else on your computer; it leaves only a tiny settings-and-log folder, and [PRIVACY.md](PRIVACY.md) says where.
 
 ---
 
@@ -140,7 +141,7 @@ The idea comes from "桌面蹦迪" ("Desktop Disco"), a Windows program by LXG. 
 
 No Accessibility permission is needed. **The app never asks for Screen Recording permission.** The microphone is never used. The app makes no network connections.
 
-If music is playing but the status line keeps saying no sound is heard: System Settings → Privacy & Security → Screen & System Audio Recording → enable DanceDesktop under "System Audio Recording Only" at the bottom.
+If music is playing but the status line keeps saying no sound is heard: System Settings → Privacy & Security → Screen & System Audio Recording → enable DanceIcon under "System Audio Recording Only" at the bottom.
 
 ## Build from source (Mac)
 
@@ -148,10 +149,10 @@ For the Windows version see [windows/README.md](windows/README.md). You only nee
 
 ```bash
 ./build.sh
-open build/DanceDesktop.app
+open build/DanceIcon.app
 ```
 
-To make a universal zip you can hand to other people (`dist/DesktopDance-mac.zip`):
+To make a universal zip you can hand to other people (`dist/DanceIcon-mac.zip`):
 
 ```bash
 ./release.sh
@@ -161,7 +162,7 @@ A self-built app is ad-hoc signed, and macOS ties permissions to a specific buil
 
 ## Customising
 
-**Lyrics** are off by default. To overlay lyrics at the top, launch with an `.lrc` file: `open build/DanceDesktop.app --args --lyrics yours.lrc` (one `[mm:ss.xx]text` per line, see [lyrics/placeholder.lrc](lyrics/placeholder.lrc)). Lyrics loop on their own timeline and are not aligned with the song that is playing. Likewise, `--audio file` plays and follows a local audio file instead of the system audio.
+**Lyrics** are off by default. To overlay lyrics at the top, launch with an `.lrc` file: `open build/DanceIcon.app --args --lyrics yours.lrc` (one `[mm:ss.xx]text` per line, see [lyrics/placeholder.lrc](lyrics/placeholder.lrc)). Lyrics loop on their own timeline and are not aligned with the song that is playing. Likewise, `--audio file` plays and follows a local audio file instead of the system audio.
 
 **Formations and moves** all live in [Sources/Choreo.swift](Sources/Choreo.swift), one function per mode:
 
@@ -182,7 +183,7 @@ To add a mode: add a case to `DanceMode`, hook a new function into the `switch` 
 Run `./build.sh` afterwards. To preview formations as images without opening any window:
 
 ```bash
-./build/DanceDesktop.app/Contents/MacOS/DanceDesktop --render-test /tmp/dance-preview
+./build/DanceIcon.app/Contents/MacOS/DanceIcon --render-test /tmp/dance-preview
 ```
 
 ## Where the basketball motion comes from
@@ -194,7 +195,7 @@ The file contains **joint coordinates only**. It holds no video frames, and no v
 To use another video (a different dance, or yourself):
 
 ```bash
-./build/DanceDesktop.app/Contents/MacOS/DanceDesktop --extract-pose your-video.mp4 motion/坤门第一式.json --sheet /tmp/check.png --from START_SEC --to END_SEC
+./build/DanceIcon.app/Contents/MacOS/DanceIcon --extract-pose your-video.mp4 motion/坤门第一式.json --sheet /tmp/check.png --from START_SEC --to END_SEC
 ```
 
 `--sheet` writes a contact sheet with the detected skeleton drawn over the frames so you can check the detection. Requirements: one person, full body in frame, a single camera angle (extract one shot at a time if the video cuts). The video must be H.264 or HEVC; convert VP9 first with `ffmpeg -i in.webm -c:v h264_videotoolbox out.mp4`. Save new clips as separate JSON files and import them from the control panel; rebuilding is not needed.
@@ -203,7 +204,7 @@ If the data file is missing, a simple hand-written routine (`proceduralSkeleton(
 
 Use the control panel's **Action** picker to select a built-in or imported action. **Add motion** imports a JSON file whose basename becomes the action name. **Choose music** pairs an MP3/WAV track with the selected action; on Windows, it can also play audio from MP4, M4V, MOV, WMV, AVI, or MKV videos without showing the video picture. Files are copied under the app's `Motions` data folder. Video support depends on Windows media decoders. **Mute** is off by default. Basketball is only used by Kunmen Form 1; imported actions use all icons for the body.
 
-Windows users can create compatible JSON files with the separate local tool at [tools/windows-motion-extractor](tools/windows-motion-extractor). It uses MediaPipe and OpenCV, keeps the video local, and does not add the pose model or Python runtime to the DanceDesktop app. Setup and usage are in its [README](tools/windows-motion-extractor/README.md).
+Windows users can create compatible JSON files with the separate local tool at [tools/windows-motion-extractor](tools/windows-motion-extractor). It uses MediaPipe and OpenCV, keeps the video local, and does not add the pose model or Python runtime to the DanceIcon app. Setup and usage are in its [README](tools/windows-motion-extractor/README.md).
 
 ## How it keeps your desktop safe
 
@@ -218,7 +219,7 @@ The app **never moves, hides, renames or deletes a real icon, and never changes 
 
 ## Known limitations
 
-- **A desktop with icons needs a wallpaper image to cover the real icons.** The app uses the system wallpaper file, which needs no permission. If your wallpaper is drawn by a third-party app (an animated-wallpaper tool), that file will not match what you see on screen; if you want a seamless cover in that case, you can add DanceDesktop yourself under System Settings → Privacy & Security → Screen & System Audio Recording, and the app will switch to a live capture once it sees the permission. The app itself never prompts for it.
+- **A desktop with icons needs a wallpaper image to cover the real icons.** The app uses the system wallpaper file, which needs no permission. If your wallpaper is drawn by a third-party app (an animated-wallpaper tool), that file will not match what you see on screen; if you want a seamless cover in that case, you can add DanceIcon yourself under System Settings → Privacy & Security → Screen & System Audio Recording, and the app will switch to a live capture once it sees the permission. The app itself never prompts for it.
 - **Animated wallpapers** appear frozen while the cover is up, because the cover is a still image. An empty desktop has no cover and is not affected.
 - `Esc` is captured globally while dancing (so you can always restore), so other apps do not receive `Esc` during that time.
 - Desktop files use the system's QuickLook thumbnails, matching what Finder shows; a file type whose thumbnail is not ready within 1.5 seconds falls back to its generic icon.

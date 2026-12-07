@@ -1,6 +1,6 @@
 [English](README.md) | **中文**
 
-# DanceDesktop · 桌面图标跳舞
+# DanceIcon · 桌面图标跳舞
 
 **你桌面上的图标，会自己站起来打篮球。**
 
@@ -17,35 +17,36 @@
 
 ## 下载
 
-<a href="https://github.com/jiafufang63-cpu/DesktopDance/releases/download/mac-v1.0/DesktopDance-mac.zip"><img src="docs/download-mac.svg" width="260" alt="下载 Mac 版"></a>
+<a href="https://github.com/tingshuai/DanceIcon/releases"><img src="docs/download-mac.svg" width="260" alt="下载 Mac 版"></a>
 &nbsp;&nbsp;
-<a href="https://github.com/jiafufang63-cpu/DesktopDance/releases/download/win-v1.0/DesktopDance-win.exe"><img src="docs/download-win.svg" width="260" alt="下载 Windows 版"></a>
+<a href="https://github.com/tingshuai/DanceIcon/releases"><img src="docs/download-win.svg" width="260" alt="下载 Windows 版"></a>
 
-点上面的按钮就会开始下载，不用注册、不用登录。
+预编译版本会发布在 Releases 页面，无需注册或登录。
 
-下载链接和截图目前对应旧版 v1.0（包内名称及截图仍是旧名）；从当前源码构建的新版本名称为 **DanceDesktop**。
+当前源码构建的新版本名称为 **DanceIcon**。
+部分旧截图和历史资源里仍可能显示旧名称 DanceDesktop。
 
 - **不知道自己是哪种电脑？** 屏幕左上角有苹果图标的是 Mac；屏幕下方有四个小方块图标的是 Windows。
 - **Mac** 需要系统是 macOS 14.2 或更新。查看方法：点屏幕左上角的苹果图标 → 「关于本机」。
-- **Windows** 需要 64 位的 Windows 10 或 Windows 11。已在一台 Windows 10 笔记本上亲手测过；每次构建还会在一台和 Windows 11 同一代系统的机器上自动跑一遍（开始、逐项操作、恢复）。还没有人在 Windows 11 电脑上亲手试过，遇到问题请[在这里留言告诉我](https://github.com/jiafufang63-cpu/DesktopDance/issues/new)（需要一个免费的 GitHub 账号）。
+- **Windows** 需要 64 位的 Windows 10 或 Windows 11。已在一台 Windows 10 笔记本上亲手测过；每次构建还会在一台和 Windows 11 同一代系统的机器上自动跑一遍（开始、逐项操作、恢复）。还没有人在 Windows 11 电脑上亲手试过，遇到问题请[在这里留言告诉我](https://github.com/tingshuai/DanceIcon/issues/new)（需要一个免费的 GitHub 账号）。
 
 ## Mac：怎么打开（只有第一次要多点几下）
 
-**第 1 步：解压。** 下载完成后，打开「下载」文件夹，找到 `DesktopDance-mac.zip`，双击它。旁边会多出一个叫 `DanceDesktop` 的图标（一个彩色小人）。（用 Safari 下载的话通常已经自动解压好了：「下载」里直接就有 `DanceDesktop`，跳到第 2 步。）
+**第 1 步：解压。** 下载完成后，打开「下载」文件夹，找到 `DanceIcon-mac.zip`，双击它。旁边会多出一个叫 `DanceIcon` 的图标（一个彩色小人）。（用 Safari 下载的话通常已经自动解压好了：「下载」里直接就有 `DanceIcon`，跳到第 2 步。）
 
-**第 2 步：双击 `DanceDesktop`。** 会弹出下面这个提示。这是正常的：苹果对所有没有向它付费的免费软件都会这样提示，不代表软件有问题。点 **「完成」**。（不要点「移到废纸篓」。）
+**第 2 步：双击 `DanceIcon`。** 会弹出下面这个提示。这是正常的：苹果对所有没有向它付费的免费软件都会这样提示，不代表软件有问题。点 **「完成」**。（不要点「移到废纸篓」。）
 
-<img src="docs/open-1.png" width="300" alt="提示：未打开 DanceDesktop">
+<img src="docs/open-1.png" width="300" alt="提示：未打开 DanceIcon">
 
-**第 3 步：告诉电脑「我要打开它」。** 点屏幕左上角的苹果图标 → **「系统设置」** → 左边点 **「隐私与安全性」** → 右边一直往下翻，翻到「安全性」这几个字，下面有一行「已阻止 DanceDesktop」，点它右边的 **「仍要打开」**。
+**第 3 步：告诉电脑「我要打开它」。** 点屏幕左上角的苹果图标 → **「系统设置」** → 左边点 **「隐私与安全性」** → 右边一直往下翻，翻到「安全性」这几个字，下面有一行「已阻止 DanceIcon」，点它右边的 **「仍要打开」**。
 
 <img src="docs/open-2.png" width="620" alt="系统设置里的「仍要打开」按钮">
 
 **第 4 步：确认。** 再弹出一个窗口时，点 **「仍要打开」**，然后输入你的开机密码（或者按指纹）。
 
-完成。以后直接双击 `DanceDesktop` 就能打开，不用再做这几步。
+完成。以后直接双击 `DanceIcon` 就能打开，不用再做这几步。
 
-> 找不到「仍要打开」？先回去再双击一次 `DanceDesktop`，点「完成」，然后马上去「隐私与安全性」里看。这个按钮只在刚被拦住之后才出现。
+> 找不到「仍要打开」？先回去再双击一次 `DanceIcon`，点「完成」，然后马上去「隐私与安全性」里看。这个按钮只在刚被拦住之后才出现。
 
 ## Windows：怎么打开（只有第一次要多点几下）
 
@@ -58,7 +59,7 @@
 
 没有出现这类提示的话，直接看第 2 步。
 
-**第 2 步：找到下载好的文件。** 点屏幕下方任务栏里的黄色文件夹图标，在打开的窗口左边点 **「下载」**。里面有一个 `DesktopDance-win.exe`（有的电脑上名字只显示成 `DesktopDance-win`，是同一个文件）。
+**第 2 步：找到下载好的文件。** 点屏幕下方任务栏里的黄色文件夹图标，在打开的窗口左边点 **「下载」**。里面有一个 `DanceIcon.exe`（有的电脑上名字只显示成 `DanceIcon`，是同一个文件）。
 
 **第 3 步：双击它。** 会弹出一个大窗口（深灰色或蓝色），写着「Windows 已保护你的电脑」。这也是正常的，原因和第 1 步一样。这个窗口乍一看只有一个「不运行」按钮，先别点它：点那段文字下面的小字 **「更多信息」**，窗口下方会多出一个 **「仍要运行」** 按钮，点它。
 
@@ -70,13 +71,13 @@
 
 <img src="docs/open-win-warning.png" width="420" alt="「打开文件 - 安全警告」窗口，点「运行」">
 
-**第 4 步：等几秒。** 第一次打开要等几秒钟，然后屏幕**左下角**会出现一个小窗口，标题是 `DanceDesktop`。看到它就成功了。
+**第 4 步：等几秒。** 第一次打开要等几秒钟，然后屏幕**左下角**会出现一个小窗口，标题是 `DanceIcon`。看到它就成功了。
 
-<img src="docs/open-win-panel.png" width="300" alt="左下角出现的 DanceDesktop 小窗口">
+<img src="docs/open-win-panel.png" width="300" alt="左下角出现的 DanceIcon 小窗口">
 
 完成。以后直接双击这个文件就能打开，一般不会再出现这个提示。它不需要安装；想把文件挪到别的地方（比如拖到桌面上）也可以；以后不想要了，直接删掉这个文件就行。
 
-> 双击之后什么都没出现？先等十秒钟，再看看屏幕最下面的任务栏里有没有 `DanceDesktop`。个别杀毒软件会拦没有签名的新软件，如果它弹了提示，选「允许」。还是不行的话请[在这里留言告诉我](https://github.com/jiafufang63-cpu/DesktopDance/issues/new)。
+> 双击之后什么都没出现？先等十秒钟，再看看屏幕最下面的任务栏里有没有 `DanceIcon`。个别杀毒软件会拦没有签名的新软件，如果它弹了提示，选「允许」。还是不行的话请[在这里留言告诉我](https://github.com/tingshuai/DanceIcon/issues/new)。
 
 ## 怎么玩
 
@@ -97,10 +98,10 @@
 点小窗口里的「恢复桌面」。还不行就直接关掉那个小窗口，桌面会立刻恢复。
 
 **放着歌，它却不跟着跳？**
-看一下小窗口里「跟着电脑正在播放的音乐跳」有没有打勾。Mac 上如果一直显示「没听到声音」：系统设置 → 隐私与安全性 → 录屏与系统录音 → 翻到最下面「仅系统录音」，把 DanceDesktop 打开。
+看一下小窗口里「跟着电脑正在播放的音乐跳」有没有打勾。Mac 上如果一直显示「没听到声音」：系统设置 → 隐私与安全性 → 录屏与系统录音 → 翻到最下面「仅系统录音」，把 DanceIcon 打开。
 
 **怎么删掉它？**
-Mac：把 `DanceDesktop` 拖进废纸篓。Windows：删掉 `DesktopDance-win.exe`。它没有在电脑里安装别的东西，只会留下一个很小的设置和日志文件夹，位置见[隐私说明](PRIVACY.md)。
+Mac：把 `DanceIcon` 拖进废纸篓。Windows：删掉 `DanceIcon.exe`。它没有在电脑里安装别的东西，只会留下一个很小的设置和日志文件夹，位置见[隐私说明](PRIVACY.md)。
 
 ---
 
@@ -137,7 +138,7 @@ Mac：把 `DanceDesktop` 拖进废纸篓。Windows：删掉 `DesktopDance-win.ex
 
 不需要「辅助功能」权限，**不会申请「屏幕录制」权限**，从不使用麦克风，不联网。
 
-如果放着歌却一直显示「没听到声音」：系统设置 → 隐私与安全性 → 录屏与系统录音 → 最下面「仅系统录音」里打开 DanceDesktop。
+如果放着歌却一直显示「没听到声音」：系统设置 → 隐私与安全性 → 录屏与系统录音 → 最下面「仅系统录音」里打开 DanceIcon。
 
 ## 从源码构建（Mac）
 
@@ -145,10 +146,10 @@ Windows 版见 [windows/README.md](windows/README.md)。只需要 Xcode 命令�
 
 ```bash
 ./build.sh
-open build/DanceDesktop.app
+open build/DanceIcon.app
 ```
 
-打一个可以发给别人的通用版压缩包（`dist/DesktopDance-mac.zip`）：
+打一个可以发给别人的通用版压缩包（`dist/DanceIcon-mac.zip`）：
 
 ```bash
 ./release.sh
@@ -158,7 +159,7 @@ open build/DanceDesktop.app
 
 ## 怎么改
 
-**歌词**：默认不显示。想在顶部叠歌词，用命令行带一个 `.lrc` 文件启动：`open build/DanceDesktop.app --args --lyrics 你的歌词.lrc`，每行 `[分:秒.百分秒]歌词`，参考 [lyrics/placeholder.lrc](lyrics/placeholder.lrc)；歌词按自己的时间表循环，不和正在播的歌对齐。本地音频文件同理：`--audio 文件` 会改为播放并跟随那个文件。
+**歌词**：默认不显示。想在顶部叠歌词，用命令行带一个 `.lrc` 文件启动：`open build/DanceIcon.app --args --lyrics 你的歌词.lrc`，每行 `[分:秒.百分秒]歌词`，参考 [lyrics/placeholder.lrc](lyrics/placeholder.lrc)；歌词按自己的时间表循环，不和正在播的歌对齐。本地音频文件同理：`--audio 文件` 会改为播放并跟随那个文件。
 
 **导入动作和配乐**：在控制面板的「动作」里导入动作 JSON，在 Windows 版「配乐」里为选中的动作导入 MP3、WAV，或选择 MP4、M4V、MOV、WMV、AVI、MKV 视频文件播放其中的声音；视频画面不会显示。文件会复制到应用数据目录的 `Motions` 子目录；动作文件不包含原视频画面。视频格式和编码支持取决于 Windows 的媒体解码器。MP3 和 WAV 可用于 Mac / Windows 互通。静音开关默认关闭，已配乐的动作会在开始时播放，并在切换动作、暂停、继续、停止时同步控制。
 
@@ -181,7 +182,7 @@ open build/DanceDesktop.app
 改完运行 `./build.sh`。想不开窗口先看队形，可以离屏渲染成图片：
 
 ```bash
-./build/DanceDesktop.app/Contents/MacOS/DanceDesktop --render-test /tmp/dance-preview
+./build/DanceIcon.app/Contents/MacOS/DanceIcon --render-test /tmp/dance-preview
 ```
 
 ## 动作数据从哪来
@@ -193,14 +194,14 @@ open build/DanceDesktop.app
 想换成别的视频（别的舞、你自己跳的）：
 
 ```bash
-./build/DanceDesktop.app/Contents/MacOS/DanceDesktop --extract-pose 你的视频.mp4 motion/坤门第一式.json --sheet /tmp/check.png --from 起始秒 --to 结束秒
+./build/DanceIcon.app/Contents/MacOS/DanceIcon --extract-pose 你的视频.mp4 motion/坤门第一式.json --sheet /tmp/check.png --from 起始秒 --to 结束秒
 ```
 
 `--sheet` 会生成一张叠了骨架的检查图，用来确认识别得准不准。要求：单人、全身入镜、同一个机位（中途切镜头的话分段提取，或只取一段）。视频要是 H.264/HEVC 编码；VP9 的先用 `ffmpeg -i in.webm -c:v h264_videotoolbox out.mp4` 转一下。新的动作建议保存为单独的 JSON，再在控制面板点「添加动作」；不需要覆盖内置文件或重新构建。
 
 找不到这个数据文件时，会退回一套手写的简化动作（`proceduralSkeleton()`）。
 
-Windows 用户也可以使用独立的本地提取器：[tools/windows-motion-extractor](tools/windows-motion-extractor)。它使用 MediaPipe 和 OpenCV 从本地视频生成同格式 JSON，不会把视频上传，也不会把姿态识别模型塞进 DanceDesktop。安装、下载模型、提取和骨架预览步骤见该工具的 [README](tools/windows-motion-extractor/README.md)。导出后在控制面板点「添加动作」即可；无道具动作会把全部图标分配给人体，道具检测目前只支持篮球。
+Windows 用户也可以使用独立的本地提取器：[tools/windows-motion-extractor](tools/windows-motion-extractor)。它使用 MediaPipe 和 OpenCV 从本地视频生成同格式 JSON，不会把视频上传，也不会把姿态识别模型塞进 DanceIcon。安装、下载模型、提取和骨架预览步骤见该工具的 [README](tools/windows-motion-extractor/README.md)。导出后在控制面板点「添加动作」即可；无道具动作会把全部图标分配给人体，道具检测目前只支持篮球。
 
 ## 它怎么保证桌面不出事
 
@@ -215,7 +216,7 @@ Windows 用户也可以使用独立的本地提取器：[tools/windows-motion-ex
 
 ## 已知限制
 
-- **有图标的桌面需要一张壁纸来盖住真图标**，用的是系统壁纸文件，不需要任何权限。如果你的壁纸是第三方软件画的（动态壁纸软件），壁纸文件会和屏幕上看到的不一样；这种情况下想要无缝，可以自己到 系统设置 → 隐私与安全性 → 录屏与系统录音 里手动加上 DanceDesktop，程序发现有权限就会改用实时截取的壁纸。程序自己不会弹窗要这个权限。
+- **有图标的桌面需要一张壁纸来盖住真图标**，用的是系统壁纸文件，不需要任何权限。如果你的壁纸是第三方软件画的（动态壁纸软件），壁纸文件会和屏幕上看到的不一样；这种情况下想要无缝，可以自己到 系统设置 → 隐私与安全性 → 录屏与系统录音 里手动加上 DanceIcon，程序发现有权限就会改用实时截取的壁纸。程序自己不会弹窗要这个权限。
 - **动态壁纸**：有遮罩时铺的是一张静止的壁纸截图，动态壁纸在跳舞期间看起来会定住。桌面为空时没有遮罩，不受影响。
 - 跳舞期间 `Esc` 被全局占用（为了随时能恢复），其他程序暂时收不到 `Esc`。
 - 桌面文件用系统的 QuickLook 缩略图（和 Finder 显示的一致）；个别类型 1.5 秒内取不到缩略图时退回通用图标。

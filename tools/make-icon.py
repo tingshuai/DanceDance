@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the approved DanceDesktop logo into macOS and Windows icon files. Requires Pillow."""
+"""Package the approved DanceIcon logo into macOS and Windows icon files. Requires Pillow."""
 from __future__ import annotations
 
 import struct
@@ -10,7 +10,7 @@ from PIL import Image, ImageOps
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "tools" / "dancedesktop-logo.png"
+SOURCE = ROOT / "tools" / "danceicon-logo.png"
 SIZE = 1024
 
 
@@ -35,7 +35,7 @@ def main() -> None:
     icon.save(ROOT / "tools" / "icon-preview.png", optimize=True)
     icon.save(ROOT / "windows" / "app.ico", format="ICO", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     write_icns(icon, ROOT / "AppIcon.icns")
-    print("Generated tools/icon-preview.png, AppIcon.icns, and windows/app.ico from tools/dancedesktop-logo.png")
+    print("Generated tools/icon-preview.png, AppIcon.icns, and windows/app.ico from tools/danceicon-logo.png")
 
 
 if __name__ == "__main__":

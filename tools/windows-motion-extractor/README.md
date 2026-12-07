@@ -1,6 +1,6 @@
 # Windows motion JSON extractor
 
-Extracts a motion clip on Windows and writes the same JSON schema used by DanceDesktop on both platforms. The utility is separate from DanceDesktop and does not bundle its pose model into the desktop app.
+Extracts a motion clip on Windows and writes the same JSON schema used by DanceIcon on both platforms. The utility is separate from DanceIcon and does not bundle its pose model into the desktop app.
 
 ## Setup
 
@@ -38,7 +38,7 @@ The clip should contain a clearly visible full body, use a fixed camera, and con
 
 ### Select one person from a group
 
-For a video with several people, add `--select-person`. On the first frame where MediaPipe finds people, a window shows their detected skeletons; click the intended person (for example, the center-stage lead). The extractor then writes only that person's joints to the DanceDesktop JSON. It compares torso position, body scale, pose shape and recent movement between sampled frames. `--max-poses` sets how many people MediaPipe may detect (default `8`).
+For a video with several people, add `--select-person`. On the first frame where MediaPipe finds people, a window shows their detected skeletons; click the intended person (for example, the center-stage lead). The extractor then writes only that person's joints to the DanceIcon JSON. It compares torso position, body scale, pose shape and recent movement between sampled frames. `--max-poses` sets how many people MediaPipe may detect (default `8`).
 
 ```powershell
 & "$extractEnv\.venv\Scripts\python.exe" "$repo\tools\windows-motion-extractor\extract_motion.py" `
@@ -50,6 +50,6 @@ For a video with several people, add `--select-person`. On the first frame where
 
 This is a lightweight pose-based tracker, not a person-identity/re-identification model. It can follow a clearly visible person through ordinary movement and short gaps, but may switch or lose the target when people cross, look similar, leave the frame, or fully occlude one another. A lost frame is left without joints instead of deliberately filling it with another person's pose. Review the preview sheet; for a difficult crossing, split the video into shorter clips and select the lead again in each clip, or crop the footage so other people are outside the frame. The GPU-free local workflow cannot reconstruct limbs hidden by other people.
 
-MediaPipe's landmarks are mapped to DanceDesktop's joint names; neck and root are derived from shoulder and hip midpoints. Orange basketball detection is included. Other props are not inferred by this tool.
+MediaPipe's landmarks are mapped to DanceIcon's joint names; neck and root are derived from shoulder and hip midpoints. Orange basketball detection is included. Other props are not inferred by this tool.
 
-The video and generated JSON remain on the local computer. After checking the preview image, import the JSON from the DanceDesktop control panel's **Add motion** button.
+The video and generated JSON remain on the local computer. After checking the preview image, import the JSON from the DanceIcon control panel's **Add motion** button.

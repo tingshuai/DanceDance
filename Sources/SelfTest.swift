@@ -1,10 +1,10 @@
 import AppKit
 
 /// 离屏自测：不开窗口，把每个模式在若干拍上的队形画成 PNG（每张 2×2 四格）。
-/// 用法：DanceDesktop --render-test <输出目录>
+/// 用法：DanceIcon --render-test <输出目录>
 enum SelfTest {
     /// 把动作数据按固定间隔渲染成一排小人，用来和原视频同一时刻的画面逐格对比。
-    /// 用法：DanceDesktop --render-motion <动作.json> <输出.png> [--step 秒] [--first 秒]
+    /// 用法：DanceIcon --render-motion <动作.json> <输出.png> [--step 秒] [--first 秒]
     static func renderMotion(json: String, out: String, first: Double, step: Double, cols: Int = 7, rows: Int = 2) {
         guard let clip = MotionClip(url: URL(fileURLWithPath: json)) else { print("动作数据加载失败"); return }
         var loaded = ItemLoader.load(target: 48, scale: 1)
@@ -47,7 +47,7 @@ enum SelfTest {
     }
 
     /// 不开窗口的逻辑自检：用造出来的数据检查那些在单台测试机上碰不到的情况。
-    /// 用法：DanceDesktop --self-check   （全部通过时退出码为 0）
+    /// 用法：DanceIcon --self-check   （全部通过时退出码为 0）
     static func selfCheck() -> Bool {
         var failed = 0
         func check(_ name: String, _ ok: Bool) { print((ok ? "通过  " : "失败  ") + name); if !ok { failed += 1 } }
@@ -113,7 +113,7 @@ enum SelfTest {
     }
 
     /// 把一个模式离屏渲染成连续帧（做 README 里的演示动图用）。
-    /// 用法：DanceDesktop --render-frames <目录> [--mode figure] [--seconds 8] [--fps 15] [--system-apps-only]
+    /// 用法：DanceIcon --render-frames <目录> [--mode figure] [--seconds 8] [--fps 15] [--system-apps-only]
     static func renderFrames(outDir: String, mode: DanceMode, seconds: Double, fps: Double) {
         try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
         let size = CGSize(width: 1280, height: 720)

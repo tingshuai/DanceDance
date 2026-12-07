@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract a DanceDesktop-compatible motion JSON from a local video."""
+"""Extract a DanceIcon-compatible motion JSON from a local video."""
 
 from __future__ import annotations
 

@@ -15,13 +15,12 @@
 
 需要 64 位的 Windows 10（1809 或更新）或 Windows 11。
 
-1. 点这里直接下载：[DesktopDance-win.exe](https://github.com/jiafufang63-cpu/DesktopDance/releases/download/win-v1.0/DesktopDance-win.exe)
-   （或者到本仓库的 [Releases](https://github.com/jiafufang63-cpu/DesktopDance/releases) 页面找 `DesktopDance-win.exe`）。
+1. 到本仓库的 [Releases](https://github.com/tingshuai/DanceIcon/releases) 页面下载 `DanceIcon.exe`（发布后可用）。
 2. 文件大约 60～80 MB——里面自带了运行库，所以**不用**另外安装 .NET 之类的东西。放在哪个文件夹都行。
 
 ## 第一次打开
 
-1. 双击 `DesktopDance-win.exe`。
+1. 双击 `DanceIcon.exe`。
 2. Windows 会弹一个大窗口「Windows 已保护你的电脑」。这是因为这个程序没有花钱买微软的签名，不是因为它有问题。
    点 **「更多信息」**，再点下面出现的 **「仍要运行」**。只有第一次需要这样。
 3. 第一次启动要等几秒（它在解开自带的运行库）。之后屏幕左下角会出现一个小控制窗口。
@@ -103,7 +102,7 @@ Windows 版目前只在作者的一台 Windows 10 笔记本上跑过。下面这
 
 ### 在 Windows 上从视频生成动作 JSON
 
-仓库提供一个独立的 Python 提取工具，使用 MediaPipe 识别人体、OpenCV 读取本地视频；它与 DanceDesktop 主程序分开，不会把模型或 Python 运行环境打进桌面程序。需要 Python 3.10–3.12 和一次性下载的 MediaPipe Pose Landmarker Lite 模型。详细步骤见 [tools/windows-motion-extractor/README.md](../tools/windows-motion-extractor/README.md)。
+仓库提供一个独立的 Python 提取工具，使用 MediaPipe 识别人体、OpenCV 读取本地视频；它与 DanceIcon 主程序分开，不会把模型或 Python 运行环境打进桌面程序。需要 Python 3.10–3.12 和一次性下载的 MediaPipe Pose Landmarker Lite 模型。详细步骤见 [tools/windows-motion-extractor/README.md](../tools/windows-motion-extractor/README.md)。
 
 动作素材要求：一个人、全身入镜、机位固定、片段内没有剪辑。工具生成 17 关节 JSON 和可选检查图。核对检查图后，在控制面板导入 JSON。
 
@@ -117,7 +116,7 @@ Windows 版目前只在作者的一台 Windows 10 笔记本上跑过。下面这
 dotnet publish windows/DesktopDance.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
 ```
 
-生成的 `publish\DanceDesktop.exe` 就是成品。
+生成的 `publish\DanceIcon.exe` 就是成品。
 
 代码怎么分的：
 
@@ -131,8 +130,8 @@ dotnet publish windows/DesktopDance.csproj -c Release -r win-x64 --self-containe
 | [src/Controller.cs](src/Controller.cs) | 开始 / 暂停 / 恢复的总控 |
 | [src/Panel.cs](src/Panel.cs) | 控制窗口 |
 | [src/HotKeys.cs](src/HotKeys.cs) | `Esc` 热键 |
-| [src/SelfTest.cs](src/SelfTest.cs) | 自检（`DanceDesktop.exe --selftest 输出文件夹`）：只算不开窗口 |
-| [src/LiveTest.cs](src/LiveTest.cs) | 实跑测试（`DanceDesktop.exe --livetest 输出文件夹`）：像人一样逐行操作控制窗口上的每个控件（开始、模式、自动切换、篮球、跟音乐、速度、幅度、数量、语言、暂停、图标名称、录屏隐藏），每一行核对后台真的照办了、窗口上显示对了；再用按 Esc / 「恢复桌面」/ 点桌面各恢复一次，每次核对舞台窗口没了、图标位置没变。只有这个测试模式会截屏和模拟按键、鼠标点击；平时运行的程序不做这些事 |
+| [src/SelfTest.cs](src/SelfTest.cs) | 自检（`DanceIcon.exe --selftest 输出文件夹`）：只算不开窗口 |
+| [src/LiveTest.cs](src/LiveTest.cs) | 实跑测试（`DanceIcon.exe --livetest 输出文件夹`）：像人一样逐行操作控制窗口上的每个控件（开始、模式、自动切换、篮球、跟音乐、速度、幅度、数量、语言、暂停、图标名称、录屏隐藏），每一行核对后台真的照办了、窗口上显示对了；再用按 Esc / 「恢复桌面」/ 点桌面各恢复一次，每次核对舞台窗口没了、图标位置没变。只有这个测试模式会截屏和模拟按键、鼠标点击；平时运行的程序不做这些事 |
 
 ## 致谢与许可证
 

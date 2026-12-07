@@ -524,7 +524,7 @@ final class DanceController: NSObject {
     }
 
     func importMotion(from source: URL) throws -> String {
-        guard MotionClip(url: source) != nil else { throw NSError(domain: "DanceDesktop", code: 1, userInfo: [NSLocalizedDescriptionKey: T("动作 JSON 无效或帧数不足", "Invalid motion JSON or too few frames")]) }
+        guard MotionClip(url: source) != nil else { throw NSError(domain: "DanceIcon", code: 1, userInfo: [NSLocalizedDescriptionKey: T("动作 JSON 无效或帧数不足", "Invalid motion JSON or too few frames")]) }
         let id = try MotionLibrary.importClip(source)
         selectAction("file:\(id)")
         return id

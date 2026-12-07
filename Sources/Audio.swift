@@ -292,7 +292,7 @@ final class SystemAudioCapture {
     private func setUp() -> String? {
         // 1. 全局监听：所有进程的输出混成立体声
         let desc = CATapDescription(stereoGlobalTapButExcludeProcesses: [])
-        desc.name = "DanceDesktop"
+        desc.name = "DanceIcon"
         desc.uuid = UUID()
         desc.isPrivate = true
         desc.muteBehavior = .unmuted
@@ -320,7 +320,7 @@ final class SystemAudioCapture {
 
         // 3. 私有聚合设备 = 输出设备（输入通道 0，不碰麦克风）+ 监听
         let aggDesc: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "DanceDesktop-Tap",
+            kAudioAggregateDeviceNameKey: "DanceIcon-Tap",
             kAudioAggregateDeviceUIDKey: UUID().uuidString,
             kAudioAggregateDeviceMainSubDeviceKey: outUID,
             kAudioAggregateDeviceIsPrivateKey: true,

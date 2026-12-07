@@ -1,6 +1,6 @@
 # Third-party notices
 
-DanceDesktop itself is licensed under the PolyForm Noncommercial License 1.0.0 (see [LICENSE](LICENSE)).
+DanceIcon itself is licensed under the PolyForm Noncommercial License 1.0.0 (see [LICENSE](LICENSE)).
 The Windows build bundles the following third-party component, which remains under its own license.
 The Mac build uses only Apple system frameworks.
 

@@ -62,7 +62,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     /// 搭出整个面板。换语言时会重新调用一次，所以这里所有文字都按当前语言重新设置。
     private func build() {
-        window.title = "DanceDesktop"
+        window.title = "DanceIcon"
         pauseBtn.title = T("暂停", "Pause")
         restoreBtn.title = T("恢复桌面", "Restore")
         autoChk.title = T("自动切换", "Auto switch")

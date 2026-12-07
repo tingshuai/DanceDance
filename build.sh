@@ -1,10 +1,10 @@
 #!/bin/bash
-# 构建 DanceDesktop.app（只需要 Xcode 命令行工具：xcode-select --install）
+# 构建 DanceIcon.app（只需要 Xcode 命令行工具：xcode-select --install）
 # 默认只编当前这台 Mac 的架构；ARCHS="arm64 x86_64" ./build.sh 编通用版（release.sh 会这么做）。
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APP="build/DanceDesktop.app"
+APP="build/DanceIcon.app"
 ARCHS="${ARCHS:-$(uname -m)}"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/obj
@@ -16,10 +16,10 @@ for arch in $ARCHS; do
     Sources/*.swift \
     -framework AppKit -framework AVFoundation -framework ScreenCaptureKit \
     -framework CoreAudio -framework Carbon -framework QuartzCore -framework QuickLookThumbnailing \
-    -o "build/obj/DanceDesktop-${arch}"
-  SLICES+=("build/obj/DanceDesktop-${arch}")
+    -o "build/obj/DanceIcon-${arch}"
+  SLICES+=("build/obj/DanceIcon-${arch}")
 done
-lipo -create "${SLICES[@]}" -output "$APP/Contents/MacOS/DanceDesktop"
+lipo -create "${SLICES[@]}" -output "$APP/Contents/MacOS/DanceIcon"
 
 cp Info.plist "$APP/Contents/Info.plist"
 # 系统弹窗和访达里显示的文字，中英文各一份（跟随系统语言）

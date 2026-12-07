@@ -3,28 +3,28 @@
 这份是给愿意在自己的 Windows 电脑上帮忙测试的人看的。Windows 版目前只在作者的一台 Windows 10 笔记本上跑过，Windows 11 还没有人试过。
 照着编号往下做，每一步写了「应该看到什么」。
 哪一步不对，记下编号，最后按第 9 步把东西发回来。
-「发回来」= 在本仓库 [提一个 Issue](https://github.com/jiafufang63-cpu/DesktopDance/issues/new) 贴上。
+「发回来」= 在本仓库 [提一个 Issue](https://github.com/tingshuai/DanceIcon/issues/new) 贴上。
 
-**放心试：程序不会动桌面上的任何东西。任何时候觉得不对，按 `Esc`；再不行就在任务管理器里结束 `DesktopDance-win.exe`，桌面会原样回来。**
+**放心试：程序不会动桌面上的任何东西。任何时候觉得不对，按 `Esc`；再不行就在任务管理器里结束 `DanceIcon.exe`，桌面会原样回来。**
 
 ## 0. 拿到 exe
 
 两种拿法：
 
-- **一般情况**：点仓库首页 [README](../README.zh-CN.md) 里的「下载 Windows 版」按钮，得到 `DesktopDance-win.exe`。
+- **一般情况**：点仓库首页 [README](../README.zh-CN.md) 里的「下载 Windows 版」按钮，得到 `DanceIcon.exe`。
   每次代码更新、GitHub 自动构建并通过自检和实跑测试后，按钮给出的 exe 会自动换成最新的。
 - **想测某一次构建**：打开仓库页面 → 上方 **Actions** → 左边选「Windows build」→ 点你要的那一次（要是绿色的勾）→
-  拉到页面最底下 **Artifacts** → 点 `DesktopDance-win` 下载，得到一个 zip，解压出 `DesktopDance-win.exe`。（要登录 GitHub 才能下，只保留 7 天。）
+  拉到页面最底下 **Artifacts** → 点 `DanceIcon` 下载，得到一个 zip，解压出 `DanceIcon.exe`。（要登录 GitHub 才能下，只保留 7 天。）
 
 如果那一次构建是红色的叉：不用测了，把那个页面的网址发回来就行。
 
 ## 1. 第一次打开
 
-1. 双击 `DesktopDance-win.exe`。
+1. 双击 `DanceIcon.exe`。
 2. 弹出「Windows 已保护你的电脑」→ 点「更多信息」→ 点「仍要运行」。
 3. 等几秒。
 
-应该看到：屏幕左下角出现一个小窗口，标题「DanceDesktop」。最下面一行灰字写着「就绪 · 桌面上有 N 个图标」。
+应该看到：屏幕左下角出现一个小窗口，标题「DanceIcon」。最下面一行灰字写着「就绪 · 桌面上有 N 个图标」。
 桌面图标比「数量」少的时候，下面还会多一行「不足 48 个，开始时借已安装应用的图标补位（只显示，不建文件）」，这是正常的。
 
 - [ ] 窗口出来了，中文没有乱码
@@ -99,7 +99,7 @@
 ## 6. 强制结束
 
 1. 点「开始蹦迪」。
-2. 按 `Ctrl+Shift+Esc` 打开任务管理器，找到 `DesktopDance-win.exe`（或 `DanceDesktop`），右键 →「结束任务」。
+2. 按 `Ctrl+Shift+Esc` 打开任务管理器，找到 `DanceIcon.exe`（或 `DanceIcon`），右键 →「结束任务」。
 
 - [ ] 舞台立刻消失，桌面图标都在原位
 - [ ] 不需要重启资源管理器、不需要重启电脑
