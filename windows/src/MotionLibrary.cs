@@ -7,7 +7,7 @@ namespace DesktopDance
 {
     public static class MotionLibrary
     {
-        public const string BuiltinId = "basketball-motion";
+        public const string BuiltinId = "坤门第一式";
         static readonly string[] AudioExtensions = { ".mp3", ".wav" };
         public static IReadOnlyList<string> Ids
         {
@@ -27,7 +27,7 @@ namespace DesktopDance
         public static string? ClipPath(string id)
         {
             string p = Path.Combine(AppPaths.MotionsDir, id + ".json");
-            return File.Exists(p) ? p : id == BuiltinId ? null : null;
+            return File.Exists(p) ? p : null;
         }
 
         public static string? AudioPath(string id) => AudioExtensions.Select(ext => Path.Combine(AppPaths.MotionsDir, id + ext)).FirstOrDefault(File.Exists);

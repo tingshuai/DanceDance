@@ -32,7 +32,7 @@
 
   <ItemGroup>
     <!-- 打篮球的动作数据：和 Mac 版用同一个文件，构建时嵌进 exe -->
-    <EmbeddedResource Include="..\motion\basketball-motion.json" LogicalName="basketball-motion.json" Link="basketball-motion.json" />
+    <EmbeddedResource Include="..\motion\坤门第一式.json" LogicalName="坤门第一式.json" Link="坤门第一式.json" />
   </ItemGroup>
 
 </Project>

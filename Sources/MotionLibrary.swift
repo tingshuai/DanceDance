@@ -2,7 +2,7 @@ import Foundation
 
 /// User-imported clips live outside the app bundle; audio uses the same action ID and extension.
 enum MotionLibrary {
-    static let builtinID = "basketball-motion"
+    static let builtinID = "坤门第一式"
     static let audioExtensions = ["mp3", "wav", "m4a", "aiff", "caf"]
 
     static var ids: [String] {

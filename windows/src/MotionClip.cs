@@ -14,7 +14,7 @@ namespace DesktopDance
 
     /// <summary>
     /// 处理好的动作片段：按镜头分段补洞、平滑，换算成「以身高为单位、脚下为原点」的坐标，供小人回放。
-    /// 数据文件 motion/basketball-motion.json 和 Mac 版共用：每帧 17 个关节的 [x, y, 置信度]，
+    /// 数据文件 motion/坤门第一式.json 和 Mac 版共用：每帧 17 个关节的 [x, y, 置信度]，
     /// 坐标是画面归一化坐标（0...1，原点左下，y 向上）。这里是 Mac 版 MotionClip 的逐行移植。
     /// </summary>
     public sealed class MotionClip
@@ -69,7 +69,7 @@ namespace DesktopDance
         {
             try
             {
-                using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("basketball-motion.json");
+                using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("坤门第一式.json");
                 if (s == null) { Log.Write("exe 里没有找到动作数据"); return null; }
                 return TryParse(s, "内置动作数据");
             }

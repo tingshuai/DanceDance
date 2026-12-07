@@ -28,7 +28,7 @@ cp lyrics/placeholder.lrc "$APP/Contents/Resources/" 2>/dev/null || true
 # 应用图标（设计在 tools/make-icon.py，改完运行 tools/make-icon.sh 重新生成）
 cp AppIcon.icns "$APP/Contents/Resources/" 2>/dev/null || true
 # 打篮球的动作数据（用 --extract-pose 从参考视频里提取）
-cp motion/basketball-motion.json "$APP/Contents/Resources/" 2>/dev/null || true
+cp motion/坤门第一式.json "$APP/Contents/Resources/" 2>/dev/null || true
 
 # 本机临时签名（ad-hoc）。没有开发者证书，所以别的 Mac 上首次打开要到「隐私与安全性」里点「仍要打开」。
 # 签名要求固定为 bundle id，尽量让重新构建后系统还认之前给过的授权。

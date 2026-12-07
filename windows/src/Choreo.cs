@@ -15,7 +15,7 @@ namespace DesktopDance
             switch (m)
             {
                 case DanceMode.Snake: return L.T("列队", "Line");
-                case DanceMode.Figure: return L.T("打篮球", "Basketball");
+                case DanceMode.Figure: return L.T("坤门第一式", "Kunmen Form 1");
                 case DanceMode.Groove: return L.T("律动", "Groove");
                 default: return L.T("自由", "Free");
             }
@@ -27,7 +27,7 @@ namespace DesktopDance
             switch (m)
             {
                 case DanceMode.Snake: return "列队";
-                case DanceMode.Figure: return "打篮球";
+                case DanceMode.Figure: return "坤门第一式";
                 case DanceMode.Groove: return "律动";
                 default: return "自由";
             }

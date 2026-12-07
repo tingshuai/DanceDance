@@ -116,7 +116,7 @@ namespace DesktopDance
         public string ActionTitle(string id) => id switch
         {
             "builtin:snake" => L.T("列队", "Line"),
-            MotionLibrary.BuiltinId => L.T("打篮球", "Basketball"),
+            MotionLibrary.BuiltinId => MotionLibrary.BuiltinId,
             "builtin:groove" => L.T("律动", "Groove"),
             "builtin:free" => L.T("自由", "Free"),
             _ => id.Substring("file:".Length),

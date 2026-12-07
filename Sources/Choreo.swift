@@ -6,7 +6,7 @@ enum DanceMode: Int, CaseIterable {
     var title: String {
         switch self {
         case .snake: return T("列队", "Line")
-        case .figure: return T("打篮球", "Basketball")
+        case .figure: return T("坤门第一式", "Kunmen Form 1")
         case .groove: return T("律动", "Groove")
         case .free: return T("自由", "Free")
         }

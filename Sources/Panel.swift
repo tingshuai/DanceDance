@@ -90,7 +90,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         muteChk.target = self; muteChk.action = #selector(onMute)
         autoChk.target = self; autoChk.action = #selector(onToggles)
         ballPop.target = self; ballPop.action = #selector(onBall)
-        ballPop.toolTip = T("「打篮球」模式里用哪个图标当篮球", "Which icon plays the ball in Basketball mode")
+        ballPop.toolTip = T("「坤门第一式」里用哪个图标当篮球", "Which icon plays the ball in Kunmen Form 1")
         reloadBallMenu()
         labelChk.target = self; labelChk.action = #selector(onToggles)
         hideChk.target = self; hideChk.action = #selector(onHideFromCapture)

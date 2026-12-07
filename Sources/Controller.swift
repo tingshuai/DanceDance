@@ -465,7 +465,7 @@ final class DanceController: NSObject {
     func actionTitle(_ id: String) -> String {
         switch id {
         case "builtin:snake": return T("列队", "Line")
-        case MotionLibrary.builtinID: return T("打篮球", "Basketball")
+        case MotionLibrary.builtinID: return MotionLibrary.builtinID
         case "builtin:groove": return T("律动", "Groove")
         case "builtin:free": return T("自由", "Free")
         default: return String(id.dropFirst("file:".count))

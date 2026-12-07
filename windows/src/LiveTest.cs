@@ -133,7 +133,7 @@ namespace DesktopDance
             rep.Check(!ui.Start.IsEnabled && ui.Pause.IsEnabled && ui.Restore.IsEnabled, "跳舞时：「开始」变灰，「暂停」「恢复桌面」能点");
             rep.Check(ui.Status.Text.Contains(L.T("跳舞中", "Dancing")), "跳舞时：状态文字写着「跳舞中」");
             rep.Check(c.DancerCount == c.TargetCount, "跳舞时：场上跳舞的图标数（" + c.DancerCount + "）等于「数量」（" + c.TargetCount + "）；桌面图标 " + c.DesktopCount + " 个，借来 " + c.GuestCount + " 个");
-            LayerCheck(probesBefore, stage, "打篮球");
+            LayerCheck(probesBefore, stage, "坤门第一式");
             BitmapSource? shotDance = Shot("2-basketball.png");
             if (shotBefore != null && shotDance != null)
             {
@@ -421,7 +421,7 @@ namespace DesktopDance
             await Task.Delay(1500);
             rep.Check(L.Current == other && c.State == DanceState.Running && c.Fps > 0, "「语言」选" + (other == Lang.Zh ? "中文" : " English") + "：换过去了，还在跳（" + c.Fps + " fps）");
             rep.Check(Txt(ui.Pause.Content) == (other == Lang.Zh ? "暂停" : "Pause") && Txt(ui.Restore.Content) == (other == Lang.Zh ? "恢复桌面" : "Restore")
-                      && ui.Status.Text.Contains(other == Lang.Zh ? "跳舞中" : "Dancing") && (ui.Mode.SelectedItem as string ?? "") == (other == Lang.Zh ? "打篮球" : "Basketball"),
+                      && ui.Status.Text.Contains(other == Lang.Zh ? "跳舞中" : "Dancing") && (ui.Mode.SelectedItem as string ?? "") == (other == Lang.Zh ? "坤门第一式" : "Kunmen Form 1"),
                       "换语言后：按钮、模式名、状态文字都换成了" + (other == Lang.Zh ? "中文" : "英文"));
             rep.Note("换语言后的状态文字：" + OneLine(ui.Status.Text));
             Shot("8-language-switched.png");

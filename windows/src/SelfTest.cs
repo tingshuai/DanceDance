@@ -212,13 +212,13 @@ namespace DesktopDance
                     {
                         string t = DanceModes.Title(m);
                         if (string.IsNullOrWhiteSpace(t) || !seen.Add(t)) both = false;
-                        if (DanceModes.LogName(m) != (m == DanceMode.Snake ? "列队" : m == DanceMode.Figure ? "打篮球" : m == DanceMode.Groove ? "律动" : "自由")) logStays = false;
+                if (DanceModes.LogName(m) != (m == DanceMode.Snake ? "列队" : m == DanceMode.Figure ? "坤门第一式" : m == DanceMode.Groove ? "律动" : "自由")) logStays = false;
                     }
                 }
                 L.Current = Lang.En;
-                bool en = DanceModes.Title(DanceMode.Figure) == "Basketball" && L.T("中", "en") == "en" && new Msg("中", "en").Text == "en";
+                bool en = DanceModes.Title(DanceMode.Figure) == "Kunmen Form 1" && L.T("中", "en") == "en" && new Msg("中", "en").Text == "en";
                 L.Current = Lang.Zh;
-                bool zh = DanceModes.Title(DanceMode.Figure) == "打篮球" && L.T("中", "en") == "中" && new Msg("中", "en").Text == "中";
+                bool zh = DanceModes.Title(DanceMode.Figure) == "坤门第一式" && L.T("中", "en") == "中" && new Msg("中", "en").Text == "中";
                 L.Current = keep;
                 Check(both && en && zh, "界面语言：四个模式名中英文各一套，切换语言后立刻换过来");
                 Check(logStays, "界面语言：日志里用的模式名始终是中文，不随界面语言变");

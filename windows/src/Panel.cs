@@ -245,7 +245,7 @@ namespace DesktopDance
                 capCount.Text = L.T("数量", "Number");
                 capLang.Text = L.T("语言", "Language");
 
-                ballBox.ToolTip = L.T("「打篮球」模式里用哪个图标当篮球", "Which icon plays the ball in Basketball mode");
+                ballBox.ToolTip = L.T("「坤门第一式」里用哪个图标当篮球", "Which icon plays the ball in Kunmen Form 1");
                 sysChk.ToolTip = L.T("勾上：听电脑正在播的声音（网易云、抖音、浏览器都行）打拍子，不用麦克风。不勾或没声音：用内置 120 拍",
                                      "Ticked: follows the beat of whatever this PC is playing (music app, video, browser); no microphone is used. Unticked or silent: uses a built-in 120 BPM beat");
                 hideChk.ToolTip = L.T("勾上后，本窗口不会出现在截图和录屏里（跳舞的图标不受影响）",

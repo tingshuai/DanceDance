@@ -6,7 +6,7 @@
 
 Click **Start** and your files and app icons assemble into a little figure that dribbles and spins. The faster your music, the faster it plays. Press `Esc` and every icon is back where it was.
 
-- 🏀 **Built-in actions**: Basketball, Line, Groove, Free, plus imported motion files
+- 🏀 **Built-in actions**: Kunmen Form 1, Line, Groove, Free, plus imported motion files
 - 🎞️ **Import captured moves**: add motion JSON files and pair music with each move
 - 🎵 **Follows your music**: it listens to what the computer is playing, no microphone
 - 🎯 **Your own icons**: it uses whatever is on your desktop, and you pick which icon is the ball
@@ -115,9 +115,9 @@ More detail follows, for people who want to know what every control does or want
 | Control | What it does |
 | --- | --- |
 | Start / Pause / Restore | Start, pause, or send the icons back and remove the stage |
-| Action | Basketball, Line, Groove, and Free are built in; **Add motion** imports a JSON action named after its file |
+| Action | Kunmen Form 1, Line, Groove, and Free are built in; **Add motion** imports a JSON action named after its file |
 | Auto switch | Cycles through built-in actions |
-| Ball | Only shown for Basketball; choose which icon is the ball. Defaults to the first app icon |
+| Ball | Only shown for Kunmen Form 1; choose which icon is the ball. Defaults to the first app icon |
 | Follow the music playing on this Mac (Windows: …on this PC) | On by default; when off or silent, it dances to a built-in 120 BPM beat |
 | Speed / Size / Number | Speed, how big the moves are, and the number of icons (after you let go, the icons regroup with the new number). In Basketball mode, Size is how exaggerated the moves are: the default position is the original motion, higher swings the limbs wider (the figure shrinks a little so nothing leaves the frame) |
 | Names | Show icon names under the icons. Turn it off for cleaner recordings |
@@ -187,14 +187,14 @@ Run `./build.sh` afterwards. To preview formations as images without opening any
 
 ## Where the basketball motion comes from
 
-The Basketball mode is not hand-animated. It is **motion capture**: from a full-body video of someone dribbling, macOS's built-in human body pose detection extracts 17 joint positions per frame, the ball is located by colour, and the result is stored in [motion/basketball-motion.json](motion/basketball-motion.json). The figure replays that data in a 16.8-second loop: low dribble → hand switch → ball up to the shoulder → fingertip spin → toss → turn, wide stance, arm out. After the toss, the ball icon fades out and reappears when the loop restarts.
+The built-in **坤门第一式** action is motion-captured: from a full-body video of someone dribbling, macOS's built-in human body pose detection extracts 17 joint positions per frame, the ball is located by colour, and the result is stored in [motion/坤门第一式.json](motion/坤门第一式.json). The figure replays that data in a 16.8-second loop: low dribble → hand switch → ball up to the shoulder → fingertip spin → toss → turn, wide stance, arm out. After the toss, the ball icon fades out and reappears when the loop restarts.
 
 The file contains **joint coordinates only**. It holds no video frames, and no video is included in this repository.
 
 To use another video (a different dance, or yourself):
 
 ```bash
-./build/DanceDesktop.app/Contents/MacOS/DanceDesktop --extract-pose your-video.mp4 motion/basketball-motion.json --sheet /tmp/check.png --from START_SEC --to END_SEC
+./build/DanceDesktop.app/Contents/MacOS/DanceDesktop --extract-pose your-video.mp4 motion/坤门第一式.json --sheet /tmp/check.png --from START_SEC --to END_SEC
 ```
 
 `--sheet` writes a contact sheet with the detected skeleton drawn over the frames so you can check the detection. Requirements: one person, full body in frame, a single camera angle (extract one shot at a time if the video cuts). The video must be H.264 or HEVC; convert VP9 first with `ffmpeg -i in.webm -c:v h264_videotoolbox out.mp4`. Save new clips as separate JSON files and import them from the control panel; rebuilding is not needed.
