@@ -27,7 +27,9 @@ enum MotionLibrary {
     }
 
     static func importClip(_ source: URL) throws -> String {
-        let base = safeID(source.deletingPathExtension().lastPathComponent)
+        // Keep the action's visible name tied to the source filename. The ID is
+        // also the basename used to pair its audio file.
+        let base = source.deletingPathExtension().lastPathComponent
         var id = base
         var suffix = 2
         while FileManager.default.fileExists(atPath: AppPaths.motionsDir.appendingPathComponent("\(id).json").path) {
@@ -49,12 +51,6 @@ enum MotionLibrary {
         try FileManager.default.copyItem(at: source, to: destination)
     }
 
-    static func safeID(_ value: String) -> String {
-        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
-        let s = value.unicodeScalars.map { allowed.contains($0) ? String($0) : "-" }.joined()
-            .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
-        return s.isEmpty ? "motion-\(UUID().uuidString.prefix(8))" : s
-    }
 }
 
 private extension Array where Element == String {

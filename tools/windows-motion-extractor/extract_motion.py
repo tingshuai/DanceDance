@@ -65,6 +65,148 @@ def point(landmarks, index, width, height):
     return [float(p.x), float(1 - p.y), max(0.0, min(1.0, confidence))]
 
 
+POSE_BONES = [(11, 12), (11, 13), (13, 15), (12, 14), (14, 16), (11, 23),
+              (12, 24), (23, 24), (23, 25), (25, 27), (24, 26), (26, 28)]
+TRACK_JOINTS = (0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28)
+
+
+def pose_to_candidate(landmarks):
+    """Convert one MediaPipe pose to project joints plus a compact tracking signature."""
+    js = {}
+    for name, source in JOINTS.items():
+        if source is not None:
+            js[name] = point(landmarks, source, 1, 1)
+
+    def midpoint(a, b):
+        return [float((a.x + b.x) / 2), float(1 - (a.y + b.y) / 2),
+                max(0.0, min(1.0, min(float(a.visibility), float(b.visibility))))]
+
+    js["neck"] = midpoint(landmarks[11], landmarks[12])
+    js["root"] = midpoint(landmarks[23], landmarks[24])
+    visible = [landmarks[i] for i in TRACK_JOINTS if float(getattr(landmarks[i], "visibility", 1.0)) >= 0.2]
+    if len(visible) < 4:
+        return {"j": js, "center": (js["root"][0], js["root"][1]), "scale": 0.1, "shape": {}}
+    xs = [float(p.x) for p in visible]
+    ys = [float(p.y) for p in visible]
+    center = (js["root"][0], js["root"][1])
+    scale = max(max(ys) - min(ys), 0.05)
+    shape = {
+        i: ((float(landmarks[i].x) - center[0]) / scale,
+            (1 - float(landmarks[i].y) - center[1]) / scale)
+        for i in TRACK_JOINTS
+        if float(getattr(landmarks[i], "visibility", 1.0)) >= 0.35
+    }
+    return {"j": js, "center": center, "scale": scale, "shape": shape}
+
+
+def draw_pose(cv2, image, landmarks, label, color):
+    h, w = image.shape[:2]
+    for a, b in POSE_BONES:
+        pa, pb = landmarks[a], landmarks[b]
+        if min(float(getattr(pa, "visibility", 1.0)), float(getattr(pb, "visibility", 1.0))) >= 0.2:
+            cv2.line(image, (int(pa.x * w), int(pa.y * h)),
+                     (int(pb.x * w), int(pb.y * h)), color, 2)
+    xs = [float(landmarks[i].x) for i in TRACK_JOINTS
+          if float(getattr(landmarks[i], "visibility", 1.0)) >= 0.2]
+    ys = [float(landmarks[i].y) for i in TRACK_JOINTS
+          if float(getattr(landmarks[i], "visibility", 1.0)) >= 0.2]
+    if xs and ys:
+        cv2.putText(image, label, (int(min(xs) * w), max(22, int(min(ys) * h) - 8)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
+
+
+def choose_person(cv2, bgr, poses, candidates):
+    """Pause on the first detected frame and let the user click the intended actor."""
+    window = "Click the main person / 点击主角（Esc 取消）"
+    preview = bgr.copy()
+    h, w = preview.shape[:2]
+    max_w, max_h = 1000, 600
+    factor = min(1.0, max_w / w, max_h / h)
+    view = cv2.resize(preview, (int(w * factor), int(h * factor)))
+    for i, pose in enumerate(poses, 1):
+        draw_pose(cv2, view, pose, str(i), (0, 255, 255))
+    cv2.putText(view, "Click the main person / 点击主角", (14, 30),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
+    selected = {"index": None}
+
+    def on_mouse(event, x, y, flags, userdata):
+        if event != cv2.EVENT_LBUTTONDOWN:
+            return
+        px, py = x / factor, y / factor
+        distances = [math.hypot(candidate["center"][0] * w - px,
+                                (1 - candidate["center"][1]) * h - py)
+                     for candidate in candidates]
+        nearest = min(range(len(distances)), key=distances.__getitem__)
+        if distances[nearest] <= max(70, candidates[nearest]["scale"] * h * 0.7):
+            selected["index"] = nearest
+
+    # Autosize keeps mouse callback coordinates aligned with the displayed image.
+    # WINDOW_NORMAL starts at a small default size and silently scales the frame,
+    # which makes the click-to-source coordinate conversion incorrect.
+    cv2.namedWindow(window, cv2.WINDOW_AUTOSIZE)
+    cv2.setMouseCallback(window, on_mouse)
+    while selected["index"] is None:
+        cv2.imshow(window, view)
+        key = cv2.waitKey(30) & 0xFF
+        if key == 27 or key == ord("q"):
+            cv2.destroyWindow(window)
+            raise SystemExit("已取消主角选择")
+    cv2.destroyWindow(window)
+    return selected["index"]
+
+
+class PoseTracker:
+    """Keep one selected pose through moderate movement and short occlusions."""
+    def __init__(self, candidate, timestamp):
+        self.last = candidate
+        self.previous = None
+        self.last_time = timestamp
+
+    def _predicted_center(self, timestamp):
+        x, y = self.last["center"]
+        if self.previous is None:
+            return x, y
+        old_time, old_center = self.previous
+        dt = self.last_time - old_time
+        if dt <= 0:
+            return x, y
+        horizon = min(timestamp - self.last_time, 0.75)
+        vx = max(-0.9, min(0.9, (x - old_center[0]) / dt))
+        vy = max(-0.9, min(0.9, (y - old_center[1]) / dt))
+        return x + vx * horizon, y + vy * horizon
+
+    def match(self, candidates, timestamp):
+        if not candidates:
+            return None
+        predicted = self._predicted_center(timestamp)
+        lost = max(0.0, timestamp - self.last_time)
+        gate = min(0.42, 0.14 + 0.28 * lost)
+        scored = []
+        for candidate in candidates:
+            distance = math.hypot(candidate["center"][0] - predicted[0],
+                                  candidate["center"][1] - predicted[1])
+            if distance > gate:
+                continue
+            scale_cost = min(1.0, abs(math.log(max(candidate["scale"], 0.02) /
+                                                max(self.last["scale"], 0.02))))
+            shared = self.last["shape"].keys() & candidate["shape"].keys()
+            if shared:
+                pose_cost = min(1.0, sum(math.hypot(
+                    self.last["shape"][i][0] - candidate["shape"][i][0],
+                    self.last["shape"][i][1] - candidate["shape"][i][1]) for i in shared) / len(shared) / 1.5)
+            else:
+                pose_cost = 0.5
+            score = 0.65 * distance / gate + 0.2 * scale_cost + 0.15 * pose_cost
+            scored.append((score, candidate))
+        if not scored:
+            return None
+        candidate = min(scored, key=lambda item: item[0])[1]
+        self.previous = (self.last_time, self.last["center"])
+        self.last = candidate
+        self.last_time = timestamp
+        return candidate
+
+
 def extract(args):
     try:
         import cv2
@@ -90,7 +232,7 @@ def extract(args):
     options = mp.tasks.vision.PoseLandmarkerOptions(
         base_options=mp.tasks.BaseOptions(model_asset_path=str(args.model)),
         running_mode=mp.tasks.vision.RunningMode.VIDEO,
-        num_poses=1,
+        num_poses=args.max_poses if args.select_person else 1,
         min_pose_detection_confidence=0.35,
         min_pose_presence_confidence=0.35,
         min_tracking_confidence=0.35,
@@ -103,6 +245,8 @@ def extract(args):
     frames = []
     preview_frames = []
     preview_every = max(1, int(max(1, (end - start) / step) / 28))
+    tracker = None
+    selected_id = None
     with mp.tasks.vision.PoseLandmarker.create_from_options(options) as landmarker:
         index = 0
         frame_index = first_frame
@@ -116,19 +260,19 @@ def extract(args):
                 image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
                 result = landmarker.detect_for_video(image, int((t - actual_start) * 1000))
                 js = {}
-                if result.pose_landmarks:
-                    lm = result.pose_landmarks[0]
-                    for name, source in JOINTS.items():
-                        if source is not None:
-                            js[name] = point(lm, source, width, height)
-                    # Vision's neck/root points are absent from MediaPipe; derive their midpoints.
-                    ls, rs = lm[11], lm[12]
-                    lh, rh = lm[23], lm[24]
-                    def midpoint(a, b):
-                        return [float((a.x + b.x) / 2), float(1 - (a.y + b.y) / 2),
-                                max(0.0, min(1.0, min(float(a.visibility), float(b.visibility))))]
-                    js["neck"] = midpoint(ls, rs)
-                    js["root"] = midpoint(lh, rh)
+                detected = result.pose_landmarks or []
+                if args.select_person:
+                    candidates = [pose_to_candidate(pose) for pose in detected]
+                    if tracker is None and candidates:
+                        selected_id = choose_person(cv2, bgr, detected, candidates)
+                        tracker = PoseTracker(candidates[selected_id], t - actual_start)
+                        js = candidates[selected_id]["j"]
+                    elif tracker is not None:
+                        matched = tracker.match(candidates, t - actual_start)
+                        if matched is not None:
+                            js = matched["j"]
+                elif detected:
+                    js = pose_to_candidate(detected[0])["j"]
                 # The detector only needs a small image; coordinates are normalized to the source frame.
                 small_h = 360
                 small_w = max(2, int(small_h * width / height))
@@ -187,7 +331,11 @@ def draw_sheet(cv2, samples, path):
     rows = [cv2.hconcat(tiles[i:i+cols]) for i in range(0, len(tiles), cols)]
     max_w = max(row.shape[1] for row in rows)
     rows = [cv2.copyMakeBorder(row, 0, 0, 0, max_w-row.shape[1], cv2.BORDER_CONSTANT) for row in rows]
-    cv2.imwrite(str(path), cv2.vconcat(rows))
+    suffix = Path(path).suffix or ".png"
+    encoded_ok, encoded = cv2.imencode(suffix, cv2.vconcat(rows))
+    if not encoded_ok:
+        raise RuntimeError(f"无法编码骨架预览图：{path}")
+    Path(path).write_bytes(encoded.tobytes())
 
 
 def main():
@@ -199,7 +347,13 @@ def main():
     p.add_argument("--start", type=float, default=0.0)
     p.add_argument("--to", type=float)
     p.add_argument("--sample-fps", type=float, default=30.0)
+    p.add_argument("--select-person", action="store_true",
+                   help="Detect several people, click the intended actor in the first detected frame, and track that pose")
+    p.add_argument("--max-poses", type=int, default=8,
+                   help="Maximum poses to detect with --select-person (default: 8)")
     args = p.parse_args()
+    if args.max_poses < 2:
+        p.error("--max-poses 至少为 2")
     if not args.video.is_file() or not args.model.is_file():
         p.error("视频文件和 --model 模型文件都必须存在")
     extract(args)

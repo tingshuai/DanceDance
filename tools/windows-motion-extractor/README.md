@@ -34,7 +34,21 @@ Invoke-WebRequest 'https://storage.googleapis.com/mediapipe-models/pose_landmark
   --sheet D:\Videos\check.png --start 2.0 --to 14.0
 ```
 
-The clip should contain one person, full body in frame, fixed camera and no cuts. `--start` and `--to` select seconds in the source video. The output uses 17 joints in normalized coordinates with the origin at bottom left. `--sheet` writes a contact sheet for checking detection.
+The clip should contain a clearly visible full body, use a fixed camera, and contain no cuts. `--start` and `--to` select seconds in the source video. The output uses 17 joints in normalized coordinates with the origin at bottom left. `--sheet` writes a contact sheet for checking detection.
+
+### Select one person from a group
+
+For a video with several people, add `--select-person`. On the first frame where MediaPipe finds people, a window shows their detected skeletons; click the intended person (for example, the center-stage lead). The extractor then writes only that person's joints to the DanceDesktop JSON. It compares torso position, body scale, pose shape and recent movement between sampled frames. `--max-poses` sets how many people MediaPipe may detect (default `8`).
+
+```powershell
+& "$extractEnv\.venv\Scripts\python.exe" "$repo\tools\windows-motion-extractor\extract_motion.py" `
+  'D:\Videos\group-dance.mp4' 'D:\Videos\lead-dance.json' `
+  --model "$extractEnv\pose_landmarker_lite.task" `
+  --sheet 'D:\Videos\lead-preview.png' --start 0 --to 12 `
+  --select-person --max-poses 8
+```
+
+This is a lightweight pose-based tracker, not a person-identity/re-identification model. It can follow a clearly visible person through ordinary movement and short gaps, but may switch or lose the target when people cross, look similar, leave the frame, or fully occlude one another. A lost frame is left without joints instead of deliberately filling it with another person's pose. Review the preview sheet; for a difficult crossing, split the video into shorter clips and select the lead again in each clip, or crop the footage so other people are outside the frame. The GPU-free local workflow cannot reconstruct limbs hidden by other people.
 
 MediaPipe's landmarks are mapped to DanceDesktop's joint names; neck and root are derived from shoulder and hip midpoints. Orange basketball detection is included. Other props are not inferred by this tool.
 

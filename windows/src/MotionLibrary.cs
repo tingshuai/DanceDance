@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 
 namespace DesktopDance
 {
@@ -35,8 +34,10 @@ namespace DesktopDance
 
         public static string ImportClip(string source)
         {
-            string baseId = Regex.Replace(Path.GetFileNameWithoutExtension(source), @"[^A-Za-z0-9_-]+", "-").Trim('-');
-            if (baseId.Length == 0) baseId = "motion-" + Guid.NewGuid().ToString("N").Substring(0, 8);
+            // Keep the action's visible name tied to the source filename. The ID is
+            // also the basename used to pair its audio file.
+            string baseId = Path.GetFileNameWithoutExtension(source);
+            if (string.IsNullOrWhiteSpace(baseId)) baseId = "motion-" + Guid.NewGuid().ToString("N").Substring(0, 8);
             string id = baseId;
             int suffix = 2;
             while (File.Exists(Path.Combine(AppPaths.MotionsDir, id + ".json"))) id = baseId + "-" + suffix++;
