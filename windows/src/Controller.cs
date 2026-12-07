@@ -46,7 +46,7 @@ namespace DesktopDance
 
         // ---- 设置（控制窗口直接改这些）----
         DanceMode mode = DanceMode.Figure;
-        bool portrait, showGuide = true, showLabels = true, autoSwitch, useSystemAudio = true;
+        bool portrait, showGuide = true, showLabels, autoSwitch, useSystemAudio = true;
         bool muteMotionMusic;
         bool pairedMusicActive;
         string selectedMotionId = MotionLibrary.BuiltinId;
@@ -574,6 +574,26 @@ namespace DesktopDance
                 catch (Exception ex)
                 {
                     motionPlayer.Stop();
+                    pairedMusicActive = false;
+                    string? bundled = SelectedAudioId == MotionLibrary.BuiltinId ? MotionLibrary.BundledAudioPath() : null;
+                    if (bundled != null && !string.Equals(System.IO.Path.GetFullPath(bundled), System.IO.Path.GetFullPath(paired), StringComparison.OrdinalIgnoreCase))
+                    {
+                        try
+                        {
+                            motionPlayer.Start(bundled, analyzer, muteMotionMusic);
+                            if (State == DanceState.Paused) motionPlayer.Pause();
+                            pairedMusicActive = true;
+                            audioNote = new Msg("播放内置配乐：" + System.IO.Path.GetFileName(bundled), "Playing built-in music: " + System.IO.Path.GetFileName(bundled));
+                            Log.Write("当前配乐无法解码，改用内置配乐：" + ex.Message);
+                            Changed?.Invoke();
+                            return;
+                        }
+                        catch (Exception fallbackEx)
+                        {
+                            motionPlayer.Stop();
+                            Log.Write("内置配乐也无法播放：" + fallbackEx);
+                        }
+                    }
                     audioNote = AudioBuiltIn;
                     note = new Msg("配乐打不开：" + ex.Message, "Could not open motion music: " + ex.Message);
                     Log.Write("动作配乐打不开：" + ex);

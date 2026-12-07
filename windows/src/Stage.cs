@@ -263,12 +263,35 @@ namespace DesktopDance
             hwnd = helper.EnsureHandle();
             long ex = Native.GetWindowLongPtr(hwnd, Native.GWL_EXSTYLE).ToInt64();
             Native.SetWindowLongPtr(hwnd, Native.GWL_EXSTYLE, new IntPtr(ex | Native.WS_EX_NOACTIVATE | Native.WS_EX_TOOLWINDOW));
+            ClipToWorkArea();
             HwndSource? src = HwndSource.FromHwnd(hwnd);
             src?.AddHook(WndProc);
             ToBottom();
             Show();
             ToBottom();
             CheckLayer();
+        }
+
+        /// <summary>舞台仍覆盖整块显示器，但把任务栏占用的区域从窗口形状中裁掉，避免层级变化时挡住任务栏。</summary>
+        void ClipToWorkArea()
+        {
+            int left = Math.Clamp(screen.WorkX - screen.MonX, 0, screen.MonW);
+            int top = Math.Clamp(screen.WorkY - screen.MonY, 0, screen.MonH);
+            int right = Math.Clamp(left + screen.WorkW, left, screen.MonW);
+            int bottom = Math.Clamp(top + screen.WorkH, top, screen.MonH);
+            IntPtr region = Native.CreateRectRgn(left, top, right, bottom);
+            if (region == IntPtr.Zero)
+            {
+                Log.Write("无法创建舞台可见区域，继续使用完整显示器范围：" + Marshal.GetLastWin32Error());
+                return;
+            }
+            if (Native.SetWindowRgn(hwnd, region, true) == 0)
+            {
+                Native.DeleteObject(region);
+                Log.Write("无法让出任务栏区域，继续使用完整显示器范围：" + Marshal.GetLastWin32Error());
+                return;
+            }
+            Log.Write("舞台窗口让出任务栏区域：" + left + "," + top + " 到 " + right + "," + bottom);
         }
 
         void ToBottom()

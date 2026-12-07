@@ -121,7 +121,7 @@ More detail follows, for people who want to know what every control does or want
 | Ball | Only shown for Kunmen Form 1; choose which icon is the ball. Defaults to the first app icon |
 | Follow the music playing on this Mac (Windows: …on this PC) | On by default; when off or silent, it dances to a built-in 120 BPM beat |
 | Speed / Size / Number | Speed, how big the moves are, and the number of icons (after you let go, the icons regroup with the new number). In Basketball mode, Size is how exaggerated the moves are: the default position is the original motion, higher swings the limbs wider (the figure shrinks a little so nothing leaves the frame) |
-| Names | Show icon names under the icons. Turn it off for cleaner recordings |
+| Names | Off by default; turn it on to show icon names under the icons |
 | Hide this window from screenshots / recordings | Keeps the control window out of screenshots and screen recordings (verified with the system screenshot tool; some third-party recorders may ignore this setting) |
 | Language | English or Chinese. Follows the system language the first time and remembers your choice |
 

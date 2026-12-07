@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 
 namespace DesktopDance
 {
@@ -32,7 +33,35 @@ namespace DesktopDance
             return File.Exists(p) ? p : null;
         }
 
-        public static string? AudioPath(string id) => MediaExtensions.Select(ext => Path.Combine(AppPaths.MotionsDir, id + ext)).FirstOrDefault(File.Exists);
+        public static string? AudioPath(string id)
+        {
+            string? imported = MediaExtensions.Select(ext => Path.Combine(AppPaths.MotionsDir, id + ext)).FirstOrDefault(File.Exists);
+            if (imported != null) return imported;
+            return id == BuiltinId ? BundledAudioPath() : null;
+        }
+
+        public static string? BundledAudioPath()
+        {
+            string dir = Path.Combine(AppPaths.Dir, "BuiltIn");
+            string path = Path.Combine(dir, BuiltinId + ".mp3");
+            try
+            {
+                if (File.Exists(path)) return path;
+                using Stream? resource = Assembly.GetExecutingAssembly().GetManifestResourceStream(BuiltinId + ".mp3");
+                if (resource == null) return null;
+                Directory.CreateDirectory(dir);
+                string temp = path + ".tmp";
+                using (var output = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None)) resource.CopyTo(output);
+                File.Move(temp, path, true);
+                return path;
+            }
+            catch (Exception ex)
+            {
+                Log.Write("解压内置配乐失败：" + ex.Message);
+                return null;
+            }
+        }
+
         public static bool IsVideo(string path) => VideoExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
         public static string ImportClip(string source)
