@@ -9,6 +9,8 @@ namespace DesktopDance
     {
         public const string BuiltinId = "坤门第一式";
         static readonly string[] AudioExtensions = { ".mp3", ".wav" };
+        static readonly string[] VideoExtensions = { ".mp4", ".m4v", ".mov", ".wmv", ".avi", ".mkv" };
+        static readonly string[] MediaExtensions = AudioExtensions.Concat(VideoExtensions).ToArray();
         public static IReadOnlyList<string> Ids
         {
             get
@@ -30,7 +32,8 @@ namespace DesktopDance
             return File.Exists(p) ? p : null;
         }
 
-        public static string? AudioPath(string id) => AudioExtensions.Select(ext => Path.Combine(AppPaths.MotionsDir, id + ext)).FirstOrDefault(File.Exists);
+        public static string? AudioPath(string id) => MediaExtensions.Select(ext => Path.Combine(AppPaths.MotionsDir, id + ext)).FirstOrDefault(File.Exists);
+        public static bool IsVideo(string path) => VideoExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
         public static string ImportClip(string source)
         {
@@ -50,10 +53,10 @@ namespace DesktopDance
         public static void ImportAudio(string source, string id)
         {
             string extension = Path.GetExtension(source).ToLowerInvariant();
+            if (!MediaExtensions.Contains(extension)) throw new InvalidDataException("支持 MP3、WAV 音频，以及 MP4、M4V、MOV、WMV、AVI、MKV 视频");
             string destination = Path.Combine(AppPaths.MotionsDir, id + extension);
             if (string.Equals(Path.GetFullPath(source), Path.GetFullPath(destination), StringComparison.OrdinalIgnoreCase)) return;
-            foreach (string ext in AudioExtensions) try { File.Delete(Path.Combine(AppPaths.MotionsDir, id + ext)); } catch { }
-            if (!AudioExtensions.Contains(extension)) throw new InvalidDataException("支持 MP3、WAV 音频");
+            foreach (string ext in MediaExtensions) try { File.Delete(Path.Combine(AppPaths.MotionsDir, id + ext)); } catch { }
             File.Copy(source, destination, true);
         }
     }

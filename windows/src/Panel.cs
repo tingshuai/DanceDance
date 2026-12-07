@@ -251,10 +251,7 @@ namespace DesktopDance
                 hideChk.ToolTip = L.T("勾上后，本窗口不会出现在截图和录屏里（跳舞的图标不受影响）",
                                       "When ticked, this window is left out of screenshots and recordings (the dancing icons are not affected)");
 
-                actionBox.Items.Clear();
-                foreach (string id in c.ActionIds)
-                    actionBox.Items.Add(new ComboBoxItem { Content = c.ActionTitle(id), Tag = id });
-                actionBox.SelectedIndex = Array.IndexOf(new List<string>(c.ActionIds).ToArray(), c.SelectedActionId);
+                ReloadActionMenu();
                 ballRow.Visibility = c.ShowsBasketballControls ? Visibility.Visible : Visibility.Collapsed;
                 ballBox.IsEnabled = c.MotionHasBall;
                 addMotionBtn.Content = L.T("添加动作", "Add motion");
@@ -264,6 +261,22 @@ namespace DesktopDance
                 langBox.SelectedIndex = zh ? 0 : 1;
             }
             finally { updating = false; }
+        }
+
+        /// <summary>刷新动作列表并保持控制器当前选中的动作。</summary>
+        void ReloadActionMenu()
+        {
+            bool wasUpdating = updating;
+            updating = true;
+            try
+            {
+                actionBox.Items.Clear();
+                var ids = new List<string>(c.ActionIds);
+                foreach (string id in ids)
+                    actionBox.Items.Add(new ComboBoxItem { Content = c.ActionTitle(id), Tag = id });
+                actionBox.SelectedIndex = ids.IndexOf(c.SelectedActionId);
+            }
+            finally { updating = wasUpdating; }
         }
 
         /// <summary>换语言：记住选择，把窗口上的字全部换掉。不重启、不重建窗口、不动舞台。</summary>
@@ -364,6 +377,7 @@ namespace DesktopDance
                 c.SelectAction("file:" + id);
                 settings.SelectedMotionId = id;
                 settings.Save();
+                ReloadActionMenu();
                 Refresh();
             }
             catch (Exception ex) { MessageBox.Show(ex.Message, L.T("导入动作失败", "Motion import failed"), MessageBoxButton.OK, MessageBoxImage.Error); }
@@ -371,7 +385,12 @@ namespace DesktopDance
 
         void ImportMusic()
         {
-            var dialog = new OpenFileDialog { Filter = "音频文件 (*.mp3;*.wav)|*.mp3;*.wav", Title = L.T("为当前动作选择配乐", "Choose music for this motion") };
+            const string mediaPattern = "*.mp3;*.wav;*.mp4;*.m4v;*.mov;*.wmv;*.avi;*.mkv";
+            var dialog = new OpenFileDialog
+            {
+                Filter = "配乐或视频 (" + mediaPattern + ")|" + mediaPattern + "|所有文件 (*.*)|*.*",
+                Title = L.T("为当前动作选择配乐或视频", "Choose music or video for this motion")
+            };
             if (dialog.ShowDialog() != true) return;
             try
             {
