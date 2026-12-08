@@ -306,6 +306,7 @@ namespace DesktopDance
             public Vec HipP, KneeP, FootP;
             public Vec HipM, KneeM, FootM;
             public Vec Ball;
+            public double[] Depth;
             public double Lean;
             public double BallAlpha;
         }
@@ -324,7 +325,7 @@ namespace DesktopDance
                 ShM = J(Joint.RSho), ElbM = J(Joint.RElb), HandM = J(Joint.RWri),
                 HipP = J(Joint.LHip), KneeP = J(Joint.LKne), FootP = J(Joint.LAnk),
                 HipM = J(Joint.RHip), KneeM = J(Joint.RKne), FootM = J(Joint.RAnk),
-                Ball = s.Ball, Lean = lean, BallAlpha = s.BallAlpha,
+                Ball = s.Ball, Depth = s.Depth, Lean = lean, BallAlpha = s.BallAlpha,
             };
         }
 
@@ -455,6 +456,15 @@ namespace DesktopDance
             foreach (double w in weights) wsum += w;
             double spacing = wsum * H / Math.Max(n - propCount, 1);
             double k = M.Clamp(spacing / IconSize * 1.25, 0.34, 1.0);
+            double DepthAt(Joint joint) => clip == null ? 0 : sk.Depth[(int)joint];
+            double Perspective(double depth) => M.Clamp(1 + depth * 0.18, 0.86, 1.14);
+            double Along(double[] values, double t)
+            {
+                if (values.Length < 2) return values.Length == 1 ? values[0] : 0;
+                double f = M.Clamp(t, 0, 1) * (values.Length - 1);
+                int i = Math.Min((int)f, values.Length - 2);
+                return M.Lerp(values[i], values[i + 1], f - i);
+            }
 
             var list = new List<Pose>(n + 4);
             if (hasProp)
@@ -468,21 +478,25 @@ namespace DesktopDance
             {
                 double a = 2 * Math.PI * j / hc + Math.PI / 2;
                 Vec p = hc < 3 ? head : head + new Vec(Math.Cos(a), Math.Sin(a)) * headR;
-                list.Add(new Pose(Scr(p), th * 0.6, k, k, 1, 900 + j));
+                double headDepth = clip == null ? 0 : (DepthAt(Joint.Nose) + DepthAt(Joint.LEar) + DepthAt(Joint.REar)) / 3;
+                double scale = k * Perspective(headDepth);
+                list.Add(new Pose(Scr(p), th * 0.6, scale, scale, 1, 900 + j + headDepth * 10));
             }
-            void AddLine(Vec[] pts, int count, double z, double rot)
+            void AddLine(Vec[] pts, double[] depths, int count, double z, double rot)
             {
                 for (int j = 0; j < count; j++)
                 {
                     Vec p = SamplePolyline(pts, (j + 0.5) / count);
-                    list.Add(new Pose(Scr(p), rot, k, k, 1, z + j));
+                    double depth = Along(depths, (j + 0.5) / count);
+                    double scale = k * Perspective(depth);
+                    list.Add(new Pose(Scr(p), rot, scale, scale, 1, z + j + depth * 10));
                 }
             }
-            AddLine(new[] { neck, hip }, counts[1], 500, th * 0.6);
-            AddLine(new[] { neck, sk.ShP, sk.ElbP, sk.HandP }, counts[2], 1000, wob);
-            AddLine(new[] { neck, sk.ShM, sk.ElbM, sk.HandM }, counts[3], 1100, -wob);
-            AddLine(new[] { sk.HipP, sk.KneeP, sk.FootP }, counts[4], 300, 0);
-            AddLine(new[] { sk.HipM, sk.KneeM, sk.FootM }, counts[5], 200, 0);
+            AddLine(new[] { neck, hip }, new[] { DepthAt(Joint.Neck), DepthAt(Joint.Root) }, counts[1], 500, th * 0.6);
+            AddLine(new[] { neck, sk.ShP, sk.ElbP, sk.HandP }, new[] { DepthAt(Joint.Neck), DepthAt(Joint.LSho), DepthAt(Joint.LElb), DepthAt(Joint.LWri) }, counts[2], 1000, wob);
+            AddLine(new[] { neck, sk.ShM, sk.ElbM, sk.HandM }, new[] { DepthAt(Joint.Neck), DepthAt(Joint.RSho), DepthAt(Joint.RElb), DepthAt(Joint.RWri) }, counts[3], 1100, -wob);
+            AddLine(new[] { sk.HipP, sk.KneeP, sk.FootP }, new[] { DepthAt(Joint.LHip), DepthAt(Joint.LKne), DepthAt(Joint.LAnk) }, counts[4], 300, 0);
+            AddLine(new[] { sk.HipM, sk.KneeM, sk.FootM }, new[] { DepthAt(Joint.RHip), DepthAt(Joint.RKne), DepthAt(Joint.RAnk) }, counts[5], 200, 0);
             while (list.Count < n) list.Add(new Pose(Scr(hip), 0, k, k));
 
             if (!hasProp) return list.GetRange(0, Math.Min(n, list.Count)).ToArray();

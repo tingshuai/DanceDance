@@ -228,6 +228,7 @@ final class Choreographer {
         var hipP, kneeP, footP: CGPoint
         var hipM, kneeM, footM: CGPoint
         var ball: CGPoint
+        var depth: [F] = []
         var lean: F
         var ballAlpha: F = 1
     }
@@ -298,7 +299,7 @@ final class Choreographer {
                         shM: j(.rsho), elbM: j(.relb), handM: j(.rwri),
                         hipP: j(.lhip), kneeP: j(.lkne), footP: j(.lank),
                         hipM: j(.rhip), kneeM: j(.rkne), footM: j(.rank),
-                        ball: s.ball, lean: lean, ballAlpha: s.ballAlpha)
+                        ball: s.ball, depth: s.depth, lean: lean, ballAlpha: s.ballAlpha)
     }
 
     private func figure(_ n: Int, _ T: Tempo) -> [Pose] {
@@ -363,6 +364,17 @@ final class Choreographer {
         let counts = allocate(max(n - propCount, 1), weights)
         let spacing = weights.reduce(0, +) * H / F(max(n - propCount, 1))
         let k = clamp(spacing / iconSize * 1.25, 0.34, 1.0) 
+        func depth(_ joint: Joint) -> F {
+            let i = joint.rawValue
+            return sk.depth.indices.contains(i) ? sk.depth[i] : 0
+        }
+        func perspective(_ d: F) -> F { clamp(1 + d * 0.18, 0.86, 1.14) }
+        func along(_ values: [F], _ t: F) -> F {
+            guard values.count > 1 else { return values.first ?? 0 }
+            let f = clamp(t, 0, 1) * F(values.count - 1)
+            let i = min(Int(f), values.count - 2)
+            return lerp(values[i], values[i + 1], f - F(i))
+        }
         let sway: F = 0
 
         var out: [Pose] = []
@@ -373,22 +385,26 @@ final class Choreographer {
         }
         // 头：一圈
         let hc = counts[0]
+        let headDepth = (depth(.nose) + depth(.lear) + depth(.rear)) / 3
         for j in 0..<hc {
             let a = 2 * F.pi * F(j) / F(hc) + .pi / 2
             let p = hc < 3 ? head : head + CGPoint(x: cos(a), y: sin(a)) * headR
-            out.append(Pose(p: scr(p), rot: th * 0.6 + sway, sx: k, sy: k, alpha: 1, z: 900 + F(j)))
+            let scale = k * perspective(headDepth)
+            out.append(Pose(p: scr(p), rot: th * 0.6 + sway, sx: scale, sy: scale, alpha: 1, z: 900 + F(j) + headDepth * 10))
         }
-        func addLine(_ pts: [CGPoint], _ count: Int, z: F, rot: F) {
+        func addLine(_ pts: [CGPoint], _ depths: [F], _ count: Int, z: F, rot: F) {
             for j in 0..<count {
                 let p = samplePolyline(pts, (F(j) + 0.5) / F(count))
-                out.append(Pose(p: scr(p), rot: rot + sway, sx: k, sy: k, alpha: 1, z: z + F(j)))
+                let d = along(depths, (F(j) + 0.5) / F(count))
+                let scale = k * perspective(d)
+                out.append(Pose(p: scr(p), rot: rot + sway, sx: scale, sy: scale, alpha: 1, z: z + F(j) + d * 10))
             }
         }
-        addLine([neck, hip], counts[1], z: 500, rot: th * 0.6)
-        addLine([neck, sk.shP, sk.elbP, sk.handP], counts[2], z: 1000, rot: wob)
-        addLine([neck, sk.shM, sk.elbM, sk.handM], counts[3], z: 1100, rot: -wob)
-        addLine([sk.hipP, sk.kneeP, sk.footP], counts[4], z: 300, rot: 0)
-        addLine([sk.hipM, sk.kneeM, sk.footM], counts[5], z: 200, rot: 0)
+        addLine([neck, hip], [depth(.neck), depth(.root)], counts[1], z: 500, rot: th * 0.6)
+        addLine([neck, sk.shP, sk.elbP, sk.handP], [depth(.neck), depth(.lsho), depth(.lelb), depth(.lwri)], counts[2], z: 1000, rot: wob)
+        addLine([neck, sk.shM, sk.elbM, sk.handM], [depth(.neck), depth(.rsho), depth(.relb), depth(.rwri)], counts[3], z: 1100, rot: -wob)
+        addLine([sk.hipP, sk.kneeP, sk.footP], [depth(.lhip), depth(.lkne), depth(.lank)], counts[4], z: 300, rot: 0)
+        addLine([sk.hipM, sk.kneeM, sk.footM], [depth(.rhip), depth(.rkne), depth(.rank)], counts[5], z: 200, rot: 0)
         while out.count < n { out.append(Pose(p: scr(hip), sx: k, sy: k)) }
         guard hasProp else { return Array(out.prefix(n)) }
         // out[0] 是道具，其余按身体顺序；把道具换给 ballIndex 指定的图标

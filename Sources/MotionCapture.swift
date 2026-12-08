@@ -7,7 +7,7 @@ import CoreImage
 struct MotionFile: Codable {
     struct Frame: Codable {
         var t: Double
-        var j: [String: [Double]]     // 关节名 -> [x, y, 置信度]
+        var j: [String: [Double]]     // [x, y, 置信度]，新版可选第 4 项为深度
         var ball: [Double]?           // [x, y, 半径, 置信度]
     }
     var fps: Double
@@ -276,6 +276,7 @@ final class MotionClip {
     private let dt: Double
     private let count: Int
     private var tracks: [[CGPoint]] = []          // [关节][帧]
+    private var depthTracks: [[F]] = []           // [关节][帧]，正值表示更靠近镜头
     private var ballTrack: [CGPoint] = []
     private var ballVisible: [F] = []             // 0...1
     private var cutFrames: [Int] = []             // 每个镜头的第一帧（不含第 0 帧）
@@ -385,6 +386,34 @@ final class MotionClip {
             return max(w[min(w.count - 1, w.count * 8 / 10)], 0.02)
         }
         unit = boxSmooth(unit, win / 2)
+
+        // 第四个关节值是可选深度（MediaPipe z 为负时表示靠近镜头）。
+        // 转成身高单位并以胯部为零点；旧二维动作自然保持平面效果。
+        let rawDepth: [[F]] = Joint.allCases.map { joint in
+            file.frames.map { frame in
+                guard let v = frame.j[joint.key], v.count >= 4, v[2] > 0.25, v[3].isFinite else { return 0 }
+                return F(v[3] * Double(aspect))
+            }
+        }
+        func smoothDepth(_ t: [F], _ seg: Range<Int>, radius: Int) -> [F] {
+            var out = t
+            guard radius > 0 else { return out }
+            for i in seg {
+                var sum: F = 0, weight: F = 0
+                for k in -radius...radius {
+                    let j = min(max(i + k, seg.lowerBound), seg.upperBound - 1)
+                    let w = F(radius + 1 - abs(k))
+                    sum += t[j] * w; weight += w
+                }
+                out[i] = sum / weight
+            }
+            return out
+        }
+        depthTracks = rawDepth.indices.map { k in
+            var values = (0..<n).map { i in (rawDepth[Joint.root.rawValue][i] - rawDepth[k][i]) / unit[i] }
+            for seg in segs { values = smoothDepth(values, seg, radius: 2) }
+            return values
+        }
         // 缺失的关节用相邻关节推出来
         func or(_ j: Joint, _ fb: (Int) -> CGPoint) -> [CGPoint] { (0..<n).map { J[j]![$0] ?? fb($0) } }
         let lsho = or(.lsho) { CGPoint(x: neck[$0].x + unit[$0] * 0.09, y: neck[$0].y) }
@@ -472,7 +501,7 @@ final class MotionClip {
         maxRootX = rx
     }
 
-    typealias Sample = (joints: [CGPoint], ball: CGPoint, ballAlpha: F)
+    typealias Sample = (joints: [CGPoint], depth: [F], ball: CGPoint, ballAlpha: F)
 
     private func frame(_ f: Double) -> Sample {
         let ff = min(max(f, 0), Double(count - 1))
@@ -480,13 +509,14 @@ final class MotionClip {
         var j = min(i + 1, count - 1)
         if cutFrames.contains(j) { j = i }                  // 不跨镜头插值
         let k = F(ff - Double(i))
-        return (tracks.map { lerpP($0[i], $0[j], k) }, lerpP(ballTrack[i], ballTrack[j], k), lerp(ballVisible[i], ballVisible[j], k))
+        let depth = depthTracks.map { lerp($0[i], $0[j], k) }
+        return (tracks.map { lerpP($0[i], $0[j], k) }, depth, lerpP(ballTrack[i], ballTrack[j], k), lerp(ballVisible[i], ballVisible[j], k))
     }
 
     private func blend(_ a: Sample, _ b: Sample, _ w: F) -> Sample {
         // 球：哪一边看不见，就直接用看得见那一边的位置（否则球会从被抛走的地方飘回来）
         let ball = a.ballAlpha < 0.05 ? b.ball : (b.ballAlpha < 0.05 ? a.ball : lerpP(a.ball, b.ball, w))
-        return (zip(a.joints, b.joints).map { lerpP($0, $1, w) }, ball, lerp(a.ballAlpha, b.ballAlpha, w))
+        return (zip(a.joints, b.joints).map { lerpP($0, $1, w) }, zip(a.depth, b.depth).map { lerp($0, $1, w) }, ball, lerp(a.ballAlpha, b.ballAlpha, w))
     }
 
     /// 取 t 秒时的姿态。循环播放；镜头切换处和首尾相接处用 0.2 秒过渡，看起来是一个快动作而不是瞬移。

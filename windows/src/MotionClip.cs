@@ -29,6 +29,8 @@ namespace DesktopDance
         public struct Sample
         {
             public Vec[] Joints;
+            /// <summary>Per-joint camera depth in body-height units; positive values are closer to the camera.</summary>
+            public double[] Depth;
             public Vec Ball;
             public double BallAlpha;
         }
@@ -44,6 +46,7 @@ namespace DesktopDance
         readonly double dt;
         readonly int count;
         readonly Vec[][] tracks;          // [关节][帧]
+        readonly double[][] depthTracks;  // [关节][帧]，旧动作文件默认为 0
         readonly Vec[] ballTrack;
         readonly double[] ballVisible;    // 0...1
         readonly int[] cutFrames;         // 每个镜头的第一帧（不含第 0 帧）
@@ -100,6 +103,8 @@ namespace DesktopDance
             var ts = new double[n];
             var J = new Vec?[JointCount][];
             for (int k = 0; k < JointCount; k++) J[k] = new Vec?[n];
+            var D = new double?[JointCount][];
+            for (int k = 0; k < JointCount; k++) D[k] = new double?[n];
             var ballRaw = new Vec?[n];
             bool hasBall = false;
             int fi = 0;
@@ -114,6 +119,7 @@ namespace DesktopDance
                             v.GetArrayLength() >= 3 && v[2].GetDouble() > 0.25)
                         {
                             J[k][fi] = new Vec(v[0].GetDouble() * aspect, v[1].GetDouble());
+                            if (v.GetArrayLength() >= 4 && double.IsFinite(v[3].GetDouble())) D[k][fi] = v[3].GetDouble();
                         }
                     }
                 }
@@ -192,6 +198,24 @@ namespace DesktopDance
                 unit[i] = Math.Max(w[Math.Min(w.Length - 1, w.Length * 8 / 10)], 0.02);
             }
             unit = BoxSmooth(unit, win / 2);
+
+            // Optional depth is stored as a fourth joint value. Convert it to body-height units
+            // and make it relative to the hips so old 2D clips naturally remain flat.
+            for (int k = 0; k < JointCount; k++)
+                foreach (var (a, b) in segs) Fill(D[k], a, b, int.MaxValue);
+            var depth = new double[JointCount][];
+            for (int k = 0; k < JointCount; k++)
+            {
+                var raw = D[k];
+                depth[k] = new double[n];
+                for (int i = 0; i < n; i++)
+                {
+                    double jointZ = raw[i] ?? 0;
+                    double rootZ = D[(int)Joint.Root][i] ?? 0;
+                    depth[k][i] = (rootZ - jointZ) * aspect / unit[i];
+                }
+                foreach (var (a, b) in segs) depth[k] = Smooth(depth[k], a, b, 2);
+            }
 
             // 缺失的关节用相邻关节推出来
             Vec[] Or(Joint j, Func<int, Vec> fb)
@@ -295,6 +319,7 @@ namespace DesktopDance
                 for (int i = 0; i < n; i++) ball[i] = ball[i] * c;
             }
             tracks = all;
+            depthTracks = depth;
             ballTrack = ball;
             ballVisible = vis;
 
@@ -356,6 +381,31 @@ namespace DesktopDance
             }
         }
 
+        static void Fill(double?[] pts, int a, int b, int maxGap)
+        {
+            var good = new List<int>();
+            for (int i = a; i < b; i++) if (pts[i].HasValue) good.Add(i);
+            if (good.Count == 0) return;
+            var src = (double?[])pts.Clone();
+            for (int i = a; i < b; i++)
+            {
+                if (src[i].HasValue) continue;
+                int before = -1, after = -1;
+                foreach (int g in good)
+                {
+                    if (g < i) before = g;
+                    else if (g > i) { after = g; break; }
+                }
+                if (before >= 0 && after >= 0)
+                {
+                    if (after - before - 1 <= maxGap)
+                        pts[i] = M.Lerp(src[before]!.Value, src[after]!.Value, (double)(i - before) / (after - before));
+                }
+                else if (maxGap == int.MaxValue)
+                    pts[i] = src[before >= 0 ? before : after];
+            }
+        }
+
         static Vec[] Smoothed(Vec[] t, int a, int b, int radius)
         {
             var o = (Vec[])t.Clone();
@@ -387,6 +437,23 @@ namespace DesktopDance
             return o;
         }
 
+        static double[] Smooth(double[] v, int a, int b, int radius)
+        {
+            var o = (double[])v.Clone();
+            for (int i = a; i < b; i++)
+            {
+                double sum = 0, weight = 0;
+                for (int k = -radius; k <= radius; k++)
+                {
+                    int j = Math.Min(Math.Max(i + k, a), b - 1);
+                    double w = radius + 1 - Math.Abs(k);
+                    sum += v[j] * w; weight += w;
+                }
+                o[i] = sum / weight;
+            }
+            return o;
+        }
+
         static double Pct(double[] v, double p)
         {
             var s = (double[])v.Clone();
@@ -403,9 +470,12 @@ namespace DesktopDance
             double k = ff - i;
             var joints = new Vec[JointCount];
             for (int q = 0; q < JointCount; q++) joints[q] = M.Lerp(tracks[q][i], tracks[q][j], k);
+            var depth = new double[JointCount];
+            for (int q = 0; q < JointCount; q++) depth[q] = M.Lerp(depthTracks[q][i], depthTracks[q][j], k);
             return new Sample
             {
                 Joints = joints,
+                Depth = depth,
                 Ball = M.Lerp(ballTrack[i], ballTrack[j], k),
                 BallAlpha = M.Lerp(ballVisible[i], ballVisible[j], k),
             };
@@ -417,7 +487,9 @@ namespace DesktopDance
             Vec ball = a.BallAlpha < 0.05 ? b.Ball : (b.BallAlpha < 0.05 ? a.Ball : M.Lerp(a.Ball, b.Ball, w));
             var joints = new Vec[JointCount];
             for (int q = 0; q < JointCount; q++) joints[q] = M.Lerp(a.Joints[q], b.Joints[q], w);
-            return new Sample { Joints = joints, Ball = ball, BallAlpha = M.Lerp(a.BallAlpha, b.BallAlpha, w) };
+            var depth = new double[JointCount];
+            for (int q = 0; q < JointCount; q++) depth[q] = M.Lerp(a.Depth[q], b.Depth[q], w);
+            return new Sample { Joints = joints, Depth = depth, Ball = ball, BallAlpha = M.Lerp(a.BallAlpha, b.BallAlpha, w) };
         }
 
         /// <summary>取 t 秒时的姿态。循环播放；镜头切换处和首尾相接处用 0.2 秒过渡。</summary>

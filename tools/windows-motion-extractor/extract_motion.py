@@ -62,7 +62,10 @@ def ball_in_frame(frame, width, height):
 def point(landmarks, index, width, height):
     p = landmarks[index]
     confidence = min(float(getattr(p, "visibility", 1.0)), float(getattr(p, "presence", 1.0)))
-    return [float(p.x), float(1 - p.y), max(0.0, min(1.0, confidence))]
+    # MediaPipe's normalized landmark z is negative toward the camera. Keep it
+    # as an optional fourth value; older DanceIcon builds ignore extra values.
+    depth = float(getattr(p, "z", 0.0))
+    return [float(p.x), float(1 - p.y), max(0.0, min(1.0, confidence)), depth]
 
 
 POSE_BONES = [(11, 12), (11, 13), (13, 15), (12, 14), (14, 16), (11, 23),
@@ -79,7 +82,8 @@ def pose_to_candidate(landmarks):
 
     def midpoint(a, b):
         return [float((a.x + b.x) / 2), float(1 - (a.y + b.y) / 2),
-                max(0.0, min(1.0, min(float(a.visibility), float(b.visibility))))]
+                max(0.0, min(1.0, min(float(a.visibility), float(b.visibility)))),
+                float((a.z + b.z) / 2)]
 
     js["neck"] = midpoint(landmarks[11], landmarks[12])
     js["root"] = midpoint(landmarks[23], landmarks[24])
